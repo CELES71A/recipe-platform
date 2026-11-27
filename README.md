@@ -207,3 +207,9 @@ $env:APP_DB_PATH = 'data/sample.db'
 
 见 [完整复现与交付说明](docs/member_a/README.md)、[接口示例](docs/member_a/api.md)、[验收与全量摘要](docs/member_a/verification.md)、[录屏步骤](docs/member_a/demo.md)。从新克隆可用 `scripts/prepare_ingredient_fixtures.py` 从外部 CSV 生成所有本地测试前置文件；无需复制成员电脑上的忽略目录。Python 参考依赖见 `backend/requirements-locked.txt`；DOM 测试依赖单独锁定于 `tests/ui/`，运行页面不需要 npm。
 
+## 12. 成员 B 的搜索与详情页
+
+搜索和翻页沿用最近一次提交的筛选条件。手机首页可展开筛选，搜索结果和食材匹配结果共用食谱详情弹窗。关闭详情后，焦点回到打开它的按钮。
+
+[搜索实现、全量库性能基线与复跑步骤](docs/member_b/README.md) · [桌面与手机截图、共享样式](docs/member_b/b4.md)
+

@@ -1,0 +1,271 @@
+{
+  "completed_utc": "2026-11-26T18:46:36.254007+00:00",
+  "git_head": "564884f7bbc31b1dc5c779f7d01d091b2f66e20d",
+  "search_handler_sha256": "1cd47e6158e34577627a4d5d6ea91c591b45919e623e849bc459b5f83fcda59f",
+  "database": "data/b_full.db",
+  "table_counts": {
+    "recipes": 522517,
+    "ingredients": 7309,
+    "source_reviews": 1401963
+  },
+  "base": "http://127.0.0.1:8766",
+  "route": "/api/v1/recipes",
+  "sqlite_reader": "3.41.2",
+  "category": {
+    "id": 7,
+    "name": "Chicken"
+  },
+  "method": "SQLite reads published candidate rows; Python filters durations and sorts by the requested key and ID. Each HTTP page is compared in full on the listed fields, then requested again in reverse page order.",
+  "compared_fields": [
+    "id",
+    "name",
+    "category_name",
+    "total_seconds",
+    "source_rating"
+  ],
+  "cases": [
+    {
+      "case": "category_duration_id",
+      "params": {
+        "category_id": 7,
+        "max_minutes": 30,
+        "page_size": 24,
+        "sort": "id"
+      },
+      "expected_total": 3248,
+      "actual_total": 3248,
+      "request_page_order": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "actual_count": 24,
+          "first_id": 322,
+          "last_id": 3443,
+          "http_sha256": "dae4e23eadf0ca31c90ebf58323c06d99bb3f37372d10859f93b9c48e171865a",
+          "expected_sha256": "dae4e23eadf0ca31c90ebf58323c06d99bb3f37372d10859f93b9c48e171865a"
+        },
+        {
+          "page": 2,
+          "actual_count": 24,
+          "first_id": 3447,
+          "last_id": 7681,
+          "http_sha256": "79cabf8078e307f83e700ebc7d61ccb56972a24fbac6f6882825828b2222ce2c",
+          "expected_sha256": "79cabf8078e307f83e700ebc7d61ccb56972a24fbac6f6882825828b2222ce2c"
+        }
+      ],
+      "both_passes_match_independent_reference": true
+    },
+    {
+      "case": "name_category_duration_id",
+      "params": {
+        "category_id": 7,
+        "max_minutes": 30,
+        "page_size": 24,
+        "sort": "id",
+        "q": "chicken"
+      },
+      "expected_total": 2827,
+      "actual_total": 2827,
+      "request_page_order": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "actual_count": 24,
+          "first_id": 322,
+          "last_id": 3453,
+          "http_sha256": "5470f3bdb44aee79209858c5107b94986fd1da52f0838ff031c838e375653551",
+          "expected_sha256": "5470f3bdb44aee79209858c5107b94986fd1da52f0838ff031c838e375653551"
+        },
+        {
+          "page": 2,
+          "actual_count": 24,
+          "first_id": 3598,
+          "last_id": 7849,
+          "http_sha256": "2c88475fbb143d56d9b54a82024767da6c912950fb783cf7477d5c4bfc5b20b0",
+          "expected_sha256": "2c88475fbb143d56d9b54a82024767da6c912950fb783cf7477d5c4bfc5b20b0"
+        }
+      ],
+      "both_passes_match_independent_reference": true
+    },
+    {
+      "case": "name_category_duration_rating",
+      "params": {
+        "category_id": 7,
+        "max_minutes": 30,
+        "page_size": 24,
+        "sort": "rating",
+        "q": "chicken"
+      },
+      "expected_total": 2827,
+      "actual_total": 2827,
+      "request_page_order": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "actual_count": 24,
+          "first_id": 322,
+          "last_id": 10552,
+          "http_sha256": "4fd0e6177929795b75aeda922df3312bf3fcea6d65a688c126a3bccda7f831f2",
+          "expected_sha256": "4fd0e6177929795b75aeda922df3312bf3fcea6d65a688c126a3bccda7f831f2"
+        },
+        {
+          "page": 2,
+          "actual_count": 24,
+          "first_id": 10762,
+          "last_id": 16916,
+          "http_sha256": "cb4473c8c8b26310dc6ebfee18ae1f842d8bda86d1b04a20a3307977d43faa1f",
+          "expected_sha256": "cb4473c8c8b26310dc6ebfee18ae1f842d8bda86d1b04a20a3307977d43faa1f"
+        }
+      ],
+      "both_passes_match_independent_reference": true,
+      "verified_boundary_tie": {
+        "field": "source_rating",
+        "value": 5.0,
+        "page_1_last_id": 10552,
+        "page_2_first_id": 10762
+      }
+    },
+    {
+      "case": "name_category_duration_time",
+      "params": {
+        "category_id": 7,
+        "max_minutes": 30,
+        "page_size": 24,
+        "sort": "time",
+        "q": "chicken"
+      },
+      "expected_total": 2827,
+      "actual_total": 2827,
+      "request_page_order": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "actual_count": 24,
+          "first_id": 715,
+          "last_id": 3823,
+          "http_sha256": "a088aa73d2a4c77eb96e289cda0f7bbbfb08a84621927c69201d78f3c5457238",
+          "expected_sha256": "a088aa73d2a4c77eb96e289cda0f7bbbfb08a84621927c69201d78f3c5457238"
+        },
+        {
+          "page": 2,
+          "actual_count": 24,
+          "first_id": 4510,
+          "last_id": 12548,
+          "http_sha256": "5b5c018bd336363497780fd05ef7a7aba5bf51486d4e39f64d391121c791e903",
+          "expected_sha256": "5b5c018bd336363497780fd05ef7a7aba5bf51486d4e39f64d391121c791e903"
+        }
+      ],
+      "both_passes_match_independent_reference": true,
+      "verified_boundary_tie": {
+        "field": "total_seconds",
+        "value": 0,
+        "page_1_last_id": 3823,
+        "page_2_first_id": 4510
+      }
+    },
+    {
+      "case": "known_unknown_time_unbounded",
+      "params": {
+        "q": "Lemon Squares",
+        "sort": "id",
+        "page_size": 100
+      },
+      "expected_total": 143,
+      "actual_total": 143,
+      "request_page_order": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "actual_count": 100,
+          "first_id": 457,
+          "last_id": 380867,
+          "http_sha256": "82ff16fd65e87798b55966dc2c0583cf2b136a308e3bfd8d3a042c50330dc0cb",
+          "expected_sha256": "82ff16fd65e87798b55966dc2c0583cf2b136a308e3bfd8d3a042c50330dc0cb"
+        },
+        {
+          "page": 2,
+          "actual_count": 43,
+          "first_id": 382669,
+          "last_id": 538390,
+          "http_sha256": "d4f9dbd36c89069d7a6209344286f965e1db79d97540a1e4370c3f0747c473f7",
+          "expected_sha256": "d4f9dbd36c89069d7a6209344286f965e1db79d97540a1e4370c3f0747c473f7"
+        }
+      ],
+      "both_passes_match_independent_reference": true,
+      "verified_probe": {
+        "id": 235258,
+        "name": "Lemon Squares",
+        "database_total_seconds": null,
+        "returned_by_http": true
+      }
+    },
+    {
+      "case": "known_unknown_time_bounded",
+      "params": {
+        "q": "Lemon Squares",
+        "sort": "id",
+        "page_size": 100,
+        "max_minutes": 10080
+      },
+      "expected_total": 142,
+      "actual_total": 142,
+      "request_page_order": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "actual_count": 100,
+          "first_id": 457,
+          "last_id": 382669,
+          "http_sha256": "2bad84e2e7de3a834d5e4c646a799ac01ef71bf775363df7c8a0801591f6a0c0",
+          "expected_sha256": "2bad84e2e7de3a834d5e4c646a799ac01ef71bf775363df7c8a0801591f6a0c0"
+        },
+        {
+          "page": 2,
+          "actual_count": 42,
+          "first_id": 384126,
+          "last_id": 538390,
+          "http_sha256": "f8d20105beaa7e01e5c424e6889b48c717cd63a1ffe11bb2ede419e50433e185",
+          "expected_sha256": "f8d20105beaa7e01e5c424e6889b48c717cd63a1ffe11bb2ede419e50433e185"
+        }
+      ],
+      "both_passes_match_independent_reference": true,
+      "verified_probe": {
+        "id": 235258,
+        "name": "Lemon Squares",
+        "database_total_seconds": null,
+        "returned_by_http": false
+      }
+    }
+  ],
+  "passed": true
+}

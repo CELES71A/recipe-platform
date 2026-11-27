@@ -1,9 +1,11 @@
 import {initIngredientSearch} from './ingredient-search.js';
 
 const $ = selector => document.querySelector(selector);
-let user = null, page = 1, selectedRecipe = null, cooking = null;
+const searchForm = $('#search-form');
+let user = null, selectedRecipe = null, cooking = null;
 let loadSequence = 0;
-let activeFilters = new URLSearchParams();
+let activeFilters = new URLSearchParams({sort: 'id'});
+let displayedPage = null;
 let savingProgress = false;
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -38,77 +40,195 @@ function requireLogin() {
 }
 function showSection(id) {
   for (const name of ['browse', 'personal', 'administration', 'ingredient-search']) $(`#${name}`).hidden = name !== id;
-  if (id === 'ingredient-search') $('#ingredient-nav').setAttribute('aria-current', 'page');
-  else $('#ingredient-nav').removeAttribute('aria-current');
+  for (const [section, button] of Object.entries({browse:'home', personal:'my', administration:'admin', 'ingredient-search':'ingredient-nav'})) {
+    if (section === id) $(`#${button}`).setAttribute('aria-current', 'page');
+    else $(`#${button}`).removeAttribute('aria-current');
+  }
   notify();
 }
 function minutes(value) { return value == null ? '时长未知' : `${Math.ceil(value / 60)} 分钟`; }
+function recipeImage(url, name = '') {
+  const placeholder = () => node('div', '暂无图片', 'placeholder');
+  if (!url) return placeholder();
+  const image = node('img');
+  image.alt = name;
+  image.loading = name ? 'eager' : 'lazy';
+  image.referrerPolicy = 'no-referrer';
+  image.onerror = () => image.replaceWith(placeholder());
+  image.src = url;
+  return image;
+}
 function card(recipe) {
   const button = node('button', undefined, 'card');
-  if (recipe.image_url) {
-    const image = node('img'); image.src = recipe.image_url; image.alt = ''; image.loading = 'lazy';
-    image.referrerPolicy = 'no-referrer';
-    image.onerror = () => image.replaceWith(node('div', '暂无图片', 'placeholder'));
-    button.append(image);
-  } else button.append(node('div', '食谱', 'placeholder'));
+  button.type = 'button';
   const content = node('div', undefined, 'card-content');
-  content.append(node('h3', recipe.name), node('p', `${recipe.category_name || '未分类'} · ${minutes(recipe.total_seconds)}`, 'meta'), node('p', recipe.source_rating == null ? '来源暂无评分' : `来源评分 ${recipe.source_rating} / 5`, 'meta'));
-  button.append(content); button.onclick = () => openRecipe(recipe.id).catch(error => notify(error.message));
+  const rating = recipe.source_rating == null ? '来源暂无评分' : `来源评分 ${recipe.source_rating} / 5`;
+  content.append(node('p', recipe.category_name || '未分类', 'card-category'),
+    node('h3', recipe.name), node('p', `${minutes(recipe.total_seconds)} · ${rating}`, 'meta'));
+  button.append(recipeImage(recipe.image_url), content);
+  button.onclick = () => openRecipe(recipe.id, button);
   return button;
 }
-async function loadRecipes(requestedPage = page) {
+function readSearchFilters() {
+  const filters = new URLSearchParams();
+  for (const [key, value] of new FormData(searchForm)) {
+    const trimmed = value.trim();
+    if (trimmed) filters.set(key, trimmed);
+  }
+  return filters;
+}
+
+function updateDraftNote() {
+  $('#search-draft-note').hidden = readSearchFilters().toString() === activeFilters.toString();
+}
+
+function describeFilters(filters) {
+  const labels = [];
+  for (const [key, value] of filters) {
+    if (key === 'q') labels.push(value);
+    else if (key !== 'sort' || value !== 'id') {
+      const option = Array.from(searchForm.elements.namedItem(key).options).find(item => item.value === value);
+      if (option) labels.push(option.textContent);
+    }
+  }
+  return labels.join(' · ');
+}
+
+function updatePager(loading) {
+  const hasResults = displayedPage !== null && displayedPage.total > 0;
+  $('#search-pager').hidden = !hasResults;
+  $('#page-label').textContent = hasResults ? `第 ${displayedPage.page} 页` : '';
+  $('#previous').disabled = loading || !hasResults || displayedPage.page === 1;
+  $('#next').disabled = loading || !hasResults || displayedPage.page * displayedPage.pageSize >= displayedPage.total;
+}
+
+async function loadRecipes(filters = activeFilters, requestedPage = displayedPage?.page ?? 1) {
   const sequence = ++loadSequence;
-  $('#result-count').textContent = '正在查询…';
-  $('#previous').disabled = true;
-  $('#next').disabled = true;
-  const params = new URLSearchParams(activeFilters);
+  const pagerButton = document.activeElement?.closest('#search-pager button');
+  const description = describeFilters(filters);
+  const searchLabel = description || '全部食谱';
+  const status = $('#result-count');
+  const cards = $('#recipes');
+  const retry = $('#search-retry');
+  retry.hidden = true;
+  retry.onclick = null;
+  cards.setAttribute('aria-busy', 'true');
+  updatePager(true);
+  if (displayedPage && displayedPage.total > 0) {
+    status.textContent = `正在加载第 ${requestedPage} 页，当前显示第 ${displayedPage.page} 页…`;
+  } else {
+    cards.replaceChildren();
+    status.textContent = `正在搜索 ${searchLabel}…`;
+  }
+  const params = new URLSearchParams(filters);
   params.set('page', requestedPage);
   try {
     const data = await api(`/recipes?${params}`);
     if (sequence !== loadSequence) return;
-    page = data.page;
-    $('#recipes').replaceChildren(...data.items.map(card));
-    $('#result-count').textContent = data.total ? `找到 ${data.total.toLocaleString()} 道食谱` : '没有找到食谱，试试其他英文关键词或放宽筛选条件。';
-    $('#page-label').textContent = `第 ${page} 页`;
-    $('#previous').disabled = page === 1;
-    $('#next').disabled = page * data.page_size >= data.total;
-  } catch (error) {
+    cards.replaceChildren(...data.items.map(card));
+    displayedPage = {page: data.page, pageSize: data.page_size, total: data.total};
+    status.textContent = data.total
+      ? `找到 ${data.total.toLocaleString()} 道食谱${description ? `（${description}）` : ''}`
+      : '没有找到符合条件的食谱，可更换关键词或放宽筛选。';
+  } catch {
     if (sequence !== loadSequence) return;
-    notify(error.message);
-    $('#result-count').textContent = '查询失败，请重新搜索';
+    if (displayedPage && displayedPage.total > 0) {
+      status.textContent = `第 ${requestedPage} 页加载失败，当前仍显示第 ${displayedPage.page} 页。`;
+      retry.textContent = `重试第 ${requestedPage} 页`;
+    } else {
+      status.textContent = `搜索 ${searchLabel} 失败。`;
+      retry.textContent = '重试';
+    }
+    retry.onclick = () => loadRecipes(filters, requestedPage);
+    retry.hidden = false;
+  } finally {
+    if (sequence === loadSequence) {
+      cards.setAttribute('aria-busy', 'false');
+      updatePager(false);
+      if (pagerButton && document.activeElement === document.body) {
+        const target = !retry.hidden ? retry : $('#search-pager button:enabled');
+        (pagerButton.disabled ? target : pagerButton)?.focus({preventScroll: true});
+      }
+    }
   }
 }
 function action(text, callback) {
   const button = node('button', text);
   button.onclick = async () => {
     button.disabled = true;
-    try { await callback(); } catch (error) { alert(error.message); }
+    try { await callback(button); } catch (error) { alert(error.message); }
     finally { button.disabled = false; }
   };
   return button;
 }
-async function openRecipe(id) {
-  const recipe = await api(`/recipes/${id}`);
-  selectedRecipe = recipe;
-  const root = $('#detail'); root.replaceChildren();
-  root.append(node('h1', recipe.name), node('p', `${minutes(recipe.total_seconds)} · 份数 ${recipe.servings || '未知'} · 来源评分 ${recipe.source_rating ?? '暂无'}`));
-  if (recipe.image_url) {
-    const image = node('img'); image.src = recipe.image_url; image.alt = recipe.name;
-    image.onerror = () => image.remove(); root.append(image);
+const detailDialog = $('#detail-dialog');
+const detailBody = $('#detail-body');
+let detailSequence = 0;
+let detailOpener = null;
+
+async function openRecipe(id, opener) {
+  const sequence = ++detailSequence;
+  if (opener) detailOpener = opener;
+  const title = $('#detail-title');
+  const root = $('#detail-content');
+  const status = $('#detail-status');
+  const retry = $('#detail-retry');
+  title.textContent = '食谱详情';
+  root.replaceChildren();
+  status.textContent = '正在加载食谱详情…';
+  detailBody.setAttribute('aria-busy', 'true');
+  if (document.activeElement === retry) $('#close-detail').focus({preventScroll: true});
+  retry.hidden = true;
+  retry.onclick = null;
+  detailBody.scrollTop = 0;
+  if (!detailDialog.open) detailDialog.showModal();
+  let recipe;
+  try {
+    recipe = await api(`/recipes/${id}`);
+  } catch (error) {
+    if (detailSequence !== sequence || !detailDialog.open) return;
+    const reason = error instanceof TypeError ? '请检查网络连接后重试。' : error.message;
+    status.textContent = `食谱详情加载失败。${reason || '请重试。'}`;
+    detailBody.setAttribute('aria-busy', 'false');
+    retry.hidden = false;
+    retry.onclick = () => openRecipe(id);
+    return;
   }
-  root.append(node('p', recipe.description || '暂无描述'));
+  if (detailSequence !== sequence || !detailDialog.open) return;
+  title.textContent = recipe.name;
+  status.textContent = '';
+  detailBody.setAttribute('aria-busy', 'false');
+  const overview = node('div', undefined, 'detail-overview');
+  const intro = node('div', undefined, 'detail-intro');
+  const meta = node('dl', undefined, 'detail-facts');
+  for (const [label, value] of [['总时长', minutes(recipe.total_seconds)], ['份数', recipe.servings || '未知'],
+    ['来源评分', recipe.source_rating == null ? '暂无' : `${recipe.source_rating} / 5`]]) {
+    const fact = node('div');
+    fact.append(node('dt', label), node('dd', value));
+    meta.append(fact);
+  }
+  intro.append(meta, node('p', recipe.description || '暂无描述', 'detail-description'));
   const actions = node('div', undefined, 'actions');
   actions.append(action('收藏', async () => {
     if (!requireLogin()) return;
     await api(`/me/favorites/${id}`, {method: 'PUT'}); alert('已保存到默认收藏');
   }), action('开始烹饪', async () => {
     if (!requireLogin()) return;
-    cooking = await api(`/recipes/${id}/cooking`, {method: 'POST'});
+    const session = await api(`/recipes/${id}/cooking`, {method: 'POST'});
+    if (detailSequence !== sequence || !detailDialog.open) return;
+    cooking = session;
     renderCooking(recipe); $('#cook-dialog').showModal();
   }));
-  root.append(actions, node('h2', '食材与用量'));
+  intro.append(actions);
+  overview.append(recipeImage(recipe.image_url, recipe.name), intro);
+  root.append(overview, node('h2', '食材与用量'));
   const ingredients = node('ul');
-  for (const item of recipe.ingredients) ingredients.append(node('li', `${item.quantity || '用量未知'} · ${item.name}`));
+  for (const item of recipe.ingredients) {
+    const quantity = item.quantity?.trim();
+    const line = node('li');
+    line.append(node('span', quantity || '用量未知', quantity ? 'quantity' : 'quantity unknown'), ` · ${item.name}`);
+    ingredients.append(line);
+  }
   root.append(ingredients, node('h2', '制作步骤'));
   const steps = node('ol');
   for (const step of recipe.steps) steps.append(node('li', step.instruction));
@@ -124,20 +244,22 @@ async function openRecipe(id) {
   form.onsubmit = async event => {
     event.preventDefault(); if (!requireLogin()) return;
     submit.disabled = true;
-    try { await api(`/recipes/${id}/review`, {method: 'PUT', body: JSON.stringify({rating: Number(rating.value), body: body.value})}); await openRecipe(id); }
+    try {
+      await api(`/recipes/${id}/review`, {method: 'PUT', body: JSON.stringify({rating: Number(rating.value), body: body.value})});
+      if (detailSequence === sequence && detailDialog.open) await openRecipe(id);
+    }
     catch (error) { alert(error.message); } finally { submit.disabled = false; }
   };
   root.append(form);
+  for (const review of recipe.reviews) root.append(node('div', `${review.rating} / 5 · ${review.body || '仅评分'}`, 'review'));
+  root.append(node('h2', '来源历史评论（最近20条，与本站评价分开）'));
+  for (const review of recipe.source_reviews) root.append(node('div', `${review.rating == null ? '未评分' : `${review.rating} / 5`} · ${review.body || '仅评分'}`, 'review'));
   if (user) {
     try {
       const mine = (await api('/me/reviews')).find(review => review.recipe_id === id);
       if (mine) { rating.value = mine.rating; body.value = mine.body || ''; }
     } catch { /* Public details remain available if the session expires. */ }
   }
-  for (const review of recipe.reviews) root.append(node('div', `${review.rating} / 5 · ${review.body || '仅评分'}`, 'review'));
-  root.append(node('h2', '来源历史评论（最近20条，与本站评价分开）'));
-  for (const review of recipe.source_reviews) root.append(node('div', `${review.rating == null ? '未评分' : `${review.rating} / 5`} · ${review.body || '仅评分'}`, 'review'));
-  if (!$('#detail-dialog').open) $('#detail-dialog').showModal();
 }
 async function personal() {
   if (!requireLogin()) return;
@@ -149,13 +271,13 @@ async function personal() {
     for (const recipe of favorites) {
       const row = node('div', undefined, 'row');
       row.append(node('span', `${recipe.name}${recipe.status !== 'published' ? '（已下架）' : ''}`));
-      if (recipe.status === 'published') row.append(action('查看', () => openRecipe(recipe.id)));
+      if (recipe.status === 'published') row.append(action('查看', button => openRecipe(recipe.id, button)));
       row.append(action('取消收藏', async () => { await api(`/me/favorites/${recipe.id}`, {method: 'DELETE'}); await personal(); }));
       $('#favorites').append(row);
     }
     $('#my-reviews').replaceChildren(...reviews.map(review => {
       const row = node('div', undefined, 'row');
-      row.append(node('span', `${review.name} · ${review.rating} 分 · ${review.body || ''}`), action('编辑', () => openRecipe(review.recipe_id)), action('删除评价', async () => { await api(`/recipes/${review.recipe_id}/review`, {method: 'DELETE'}); await personal(); }));
+      row.append(node('span', `${review.name} · ${review.rating} 分 · ${review.body || ''}`), action('编辑', button => openRecipe(review.recipe_id, button)), action('删除评价', async () => { await api(`/recipes/${review.recipe_id}/review`, {method: 'DELETE'}); await personal(); }));
       return row;
     }));
     $('#history').replaceChildren(...history.map(session => {
@@ -193,9 +315,23 @@ $('#step-next').onclick = () => saveProgress(cooking.current_step + 1, 'in_progr
 $('#pause').onclick = () => saveProgress(cooking.current_step, cooking.status === 'paused' ? 'in_progress' : 'paused');
 $('#complete').onclick = () => saveProgress(cooking.current_step, 'completed');
 $('#close-cook').onclick = () => { $('#cook-dialog').close(); if (!$('#personal').hidden) personal(); };
-$('#close-detail').onclick = () => $('#detail-dialog').close();
+function closeDetail() {
+  if (!detailDialog.open) return;
+  ++detailSequence;
+  const opener = detailOpener;
+  detailOpener = null;
+  detailDialog.close();
+  if (opener?.isConnected) {
+    // Closing during a detail request can leave the trigger disabled.
+    opener.disabled = false;
+    opener.focus({preventScroll: true});
+  }
+}
+$('#close-detail').onclick = closeDetail;
+detailDialog.addEventListener('cancel', event => { event.preventDefault(); closeDetail(); });
 $('#close-auth').onclick = () => $('#auth-dialog').close();
 $('#home').onclick = () => { showSection('browse'); loadRecipes(); };
+$('#brand').onclick = event => { event.preventDefault(); $('#home').click(); window.scrollTo(0, 0); };
 const ingredientSearch = initIngredientSearch({api, openRecipe});
 $('#ingredient-nav').onclick = () => { showSection('ingredient-search'); ingredientSearch.activate(); };
 $('#my').onclick = personal;
@@ -222,16 +358,21 @@ $('#status-form').onsubmit = async event => {
   try { await api(`/admin/recipes/${values.id}`, {method: 'PATCH', body: JSON.stringify({status: values.status})}); notify('状态已更新'); }
   catch (error) { notify(error.message); }
 };
-$('#search-form').onsubmit = event => {
-  event.preventDefault();
-  activeFilters = new URLSearchParams();
-  for (const [key, value] of new FormData(event.currentTarget)) {
-    if (value) activeFilters.set(key, value);
-  }
-  loadRecipes(1);
+searchForm.oninput = updateDraftNote;
+searchForm.onchange = updateDraftNote;
+$('#filter-toggle').onclick = event => {
+  const toggle = event.currentTarget;
+  toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
 };
-$('#previous').onclick = () => { if (page > 1) loadRecipes(page - 1); };
-$('#next').onclick = () => loadRecipes(page + 1);
+searchForm.onsubmit = event => {
+  event.preventDefault();
+  activeFilters = readSearchFilters();
+  displayedPage = null;
+  updateDraftNote();
+  loadRecipes(activeFilters, 1);
+};
+$('#previous').onclick = () => loadRecipes(activeFilters, displayedPage.page - 1);
+$('#next').onclick = () => loadRecipes(activeFilters, displayedPage.page + 1);
 async function init() {
   try { user = await api('/auth/me'); } catch { user = null; }
   updateAccount();
@@ -241,7 +382,7 @@ async function init() {
     for (const category of categories) { const option = node('option', category.name); option.value = category.id; select.append(option); }
     $('#stats').textContent = `${stats.recipes.toLocaleString()} 道食谱 · ${stats.source_reviews.toLocaleString()} 条来源评论 · ${stats.ingredients.toLocaleString()} 种食材名称`;
   } catch (error) { notify(error.message); }
-  await loadRecipes();
+  if (loadSequence === 0) await loadRecipes();
 }
 init();
 

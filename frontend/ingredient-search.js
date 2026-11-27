@@ -136,7 +136,7 @@ export function initIngredientSearch({api, openRecipe}) {
     const detailError = node('p'); detailError.setAttribute('role', 'alert'); detailError.hidden = true;
     details.onclick = async () => {
       details.disabled = true; detailError.hidden = true;
-      try { await openRecipe(recipe.id); }
+      try { await openRecipe(recipe.id, details); }
       catch (error) { detailError.textContent = message(error); detailError.hidden = false; }
       finally { details.disabled = false; }
     };

@@ -1,4 +1,4 @@
-/** DOM + real HTTP integration, NOT a rendered-browser or layout test.
+/** Test ingredient search and the shared detail dialog with jsdom and the local API.
  * Local dependency: npm ci --prefix tests/ui --ignore-scripts
  * Run: node scripts/test_ingredient_ui.mjs
  */
@@ -98,6 +98,10 @@ const text = id => q(id).textContent;
 const cards = () => [...q('ingredient-matches').querySelectorAll('article')];
 const recipe38 = () => q('ingredient-matches').querySelector('[data-recipe-id="38"]');
 const count = () => Number(text('ingredient-selected-count'));
+async function waitForDetail(name) {
+  await until(()=>q('detail-dialog').open && q('detail-body').getAttribute('aria-busy')==='false'
+    && text('detail-title')===name && q('detail-retry').hidden, 'loaded detail: '+name);
+}
 async function search(value) {
   q('ingredient-query').value=value;
   q('ingredient-query').dispatchEvent(new dom.window.Event('input',{bubbles:true}));
@@ -139,9 +143,12 @@ try {
   dom=new JSDOM(servedHTML,{url:baseline,runScripts:'outside-only'});
   globalThis.window=dom.window; globalThis.document=dom.window.document; globalThis.FormData=dom.window.FormData;
   globalThis.alert=message=>{throw new Error(`Unexpected alert: ${message}`);};
-  // jsdom has no browser modal/focus trap. This verifies content and callbacks only.
+  // Model the dialog state and close event used by the page handlers.
   dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
-  dom.window.HTMLDialogElement.prototype.close=function(){this.open=false;};
+  dom.window.HTMLDialogElement.prototype.close=function(){
+    this.open=false;
+    this.dispatchEvent(new dom.window.Event('close'));
+  };
   globalThis.fetch=async (url,options={})=>{
     const base=activeBase, parsed=new URL(url,base);
     const record={base,path:parsed.pathname+parsed.search,method:options.method||'GET'};
@@ -186,8 +193,7 @@ try {
     const expected=JSON.parse(fs.readFileSync(path.join(root,'data/stage1/acceptance_expected.json'))).cases.full_38;
     assert.deepEqual(cards().map(card=>Number(card.dataset.recipeId)),expected.ordered_recipe_ids.slice(0,12));
     recipe38().querySelector('button').click();
-    await until(()=>q('detail-dialog').open,'existing detail opened');
-    assert.match(text('detail'),/Low-Fat Berry Blue Frozen Dessert/);
+    await waitForDetail('Low-Fat Berry Blue Frozen Dessert');
     assert.match(text('detail'),/blueberries/);
     q('close-detail').click(); assert.equal(q('detail-dialog').open,false);
     assert.equal(count(),4); assert.match(recipe38().textContent,/100\.0%/);
@@ -207,7 +213,7 @@ try {
     const lists=recipe38().querySelectorAll('ul');
     assert.deepEqual([...lists[0].children].map(n=>n.textContent),['blueberries','granulated sugar']);
     assert.deepEqual([...lists[1].children].map(n=>n.textContent),['vanilla yogurt','lemon juice']);
-    recipe38().querySelector('button').click(); await until(()=>q('detail-dialog').open,'partial detail');
+    recipe38().querySelector('button').click(); await waitForDetail('Low-Fat Berry Blue Frozen Dessert');
     q('close-detail').click(); assert.equal(count(),2); assert.match(recipe38().textContent,/50\.0%/);
   });
   await check('loading state, disabled duplicate submit and response recovery',async()=>{
@@ -251,11 +257,26 @@ try {
     assert.match(text('ingredient-match-error'),/请求失败/);
     q('ingredient-match-retry').click(); await until(()=>!matchBusy(),'match retry');
     assert.match(recipe38().textContent,/50\.0%/);
-    failNext=url=>url.pathname==='/api/v1/recipes/38';
+    const detailPath='/api/v1/recipes/38';
+    const requestStart=requests.length;
+    const selectedBefore=[...q('ingredient-selected').children].map(item=>item.textContent);
+    failNext=url=>url.pathname===detailPath;
     recipe38().querySelector('button').click();
-    await until(()=>!recipe38().querySelector('[role=alert]').hidden,'detail failure');
-    assert.match(recipe38().querySelector('[role=alert]').textContent,/请求失败/);
-    recipe38().querySelector('button').click(); await until(()=>q('detail-dialog').open,'detail retry'); q('close-detail').click();
+    await until(()=>q('detail-dialog').open && !q('detail-retry').hidden,'detail failure');
+    assert.match(text('detail-status'),/详情加载失败/);
+    assert.equal(q('detail-body').getAttribute('aria-busy'),'false');
+    assert.equal(q('detail-content').children.length,0);
+    q('detail-retry').click();
+    await waitForDetail('Low-Fat Berry Blue Frozen Dessert');
+    const attempts=requests.slice(requestStart).filter(r=>r.path===detailPath);
+    assert.equal(attempts.length,2);
+    assert.equal(attempts[0].simulated_network_error,true);
+    assert.equal(attempts[1].status,200);
+    q('close-detail').click();
+    assert.equal(q('detail-dialog').open,false);
+    assert.equal(q('ingredient-search').hidden,false);
+    assert.deepEqual([...q('ingredient-selected').children].map(item=>item.textContent),selectedBefore);
+    assert.match(recipe38().textContent,/50\.0%/);
   });
   await check('valid ingredient with no published candidates on independent database',async()=>{
     activeBase=noMatch; q('ingredient-clear').click(); await select(3,'vanilla yogurt'); await match();
@@ -287,8 +308,8 @@ try {
     q('search-form').querySelector('[name=q]').value='chicken'; submit('search-form');
     await until(()=>text('result-count').includes('8'),'original chicken search');
     assert.equal(q('recipes').children.length,8);
-    q('recipes').querySelector('button').click(); await until(()=>q('detail-dialog').open,'home recipe detail');
-    assert.match(text('detail'),/Warm Chicken A La King/); q('close-detail').click();
+    q('recipes').querySelector('button').click(); await waitForDetail('Warm Chicken A La King');
+    q('close-detail').click();
     q('ingredient-nav').click(); assert.equal(count(),4); assert.match(recipe38().textContent,/100\.0%/);
   });
 } catch(error) {
