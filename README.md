@@ -204,4 +204,4 @@ $env:APP_DB_PATH = 'data/sample.db'
 ## 13. 成员 C：数据库设计与核查
 
 - [ER 图](docs/erdplus.png) 对应报告的 Database Design 章节，展示食谱、食材、评论和用户之间的关系。
-- [数据核查 SQL](docs/data_validation.sql) 对应报告附录的 Figure A1–A9。用 DB Browser 打开全量 `recipe_platform.db` 后，可以运行这九条只读查询来复查结果。
+- [数据核查 SQL](docs/data_validation.sql) 对应报告附录的 Figure A1–A9。按 README 第 3 节导入原始 CSV 生成本地 `data/recipe_platform.db` 后，用 DB Browser 打开该数据库并运行这九条只读查询。
