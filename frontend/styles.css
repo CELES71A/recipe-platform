@@ -70,16 +70,7 @@ form { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
 #notice { color: #873619; margin: 0 0 10px; overflow-wrap: anywhere; }
 #notice:empty { margin: 0; }
 
-.browse-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-  margin: 4px 0 18px;
-}
-.browse-heading h1 { margin: 0; font: 700 clamp(2rem, 4vw, 3.15rem)/1.18 var(--display-font); }
-#stats { margin: 0; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#browse-title { margin: 4px 0 18px; font: 700 clamp(2rem, 4vw, 3.15rem)/1.18 var(--display-font); }
 
 #search-form {
   display: grid;
@@ -116,38 +107,50 @@ form { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
   flex-direction: column;
 }
 #recipes .card:hover { background: var(--surface); border-color: #809c83; box-shadow: 0 3px 12px #253e3212; }
-.card img, .card .placeholder { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.placeholder {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 5px;
-  background: #e8e9de;
-  color: var(--muted);
-  font-size: .82rem;
+.card > img, .card > .recipe-illustration { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.recipe-illustration { position: relative; overflow: hidden; margin: 0; background: #e5c59b; }
+.recipe-illustration[data-cover="pie"] { background: #f7d491; }
+.recipe-illustration[data-cover="drink"] { background: #de9d5d; }
+.recipe-illustration[data-cover="bread"] { background: #f6bc86; }
+.recipe-illustration[data-cover="pot"] { background: #c6c691; }
+.recipe-illustration[data-cover="produce"] { background: #bdc699; }
+.recipe-illustration[data-cover="fish"] { background: #b9caac; }
+.recipe-illustration[data-cover="skillet"] { background: #ed946c; }
+.recipe-illustration[data-cover="sauce"] { background: #daab98; }
+.recipe-illustration > img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
-.placeholder::before {
-  content: "";
-  width: 28px;
-  height: 20px;
-  border: 1.5px solid #829586;
-  border-radius: 4px;
-  background: radial-gradient(circle at 72% 31%, #829586 1.6px, transparent 2px),
-    linear-gradient(135deg, transparent 52%, #829586 53% 57%, transparent 58%) 18% 100%/55% 70% no-repeat;
-}
+.recipe-illustration > .loading-photo { opacity: 0; }
 .card-content { padding: 15px 16px; min-width: 0; overflow-wrap: anywhere; }
 .card h3 { margin: 0; font-size: 1.1rem; line-height: 1.3; }
 #recipes .card h3 { font-family: var(--display-font); font-size: 1.27rem; }
 .card-category { margin: 0 0 5px; font-size: .78rem; color: var(--forest); font-weight: 650; }
+.card-heading { padding-bottom: 12px; }
+.card-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.card-facts dt { color: var(--muted); font-size: .76rem; }
+.card-facts dd { margin: 2px 0 0; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .meta { margin: 8px 0 0; font-size: .84rem; color: var(--muted); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 22px 0; }
 #search-pager { border-top: 1px solid var(--line); margin-top: 22px; }
 #search-pager[hidden] { display: none; }
 #search-pager button, #page-label { white-space: nowrap; }
-#page-label { font-size: .9rem; font-variant-numeric: tabular-nums; }
+#page-label { font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.hero { padding: 24px 0; }
-.hero > p:first-child { font-size: .8rem; letter-spacing: .14em; color: var(--muted); }
 dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; max-width: 850px; width: calc(100% - 32px); max-height: 90vh; overflow: auto; }
 dialog::backdrop { background: #10281ab8; }
 #auth-dialog { max-width: 440px; }
@@ -159,8 +162,14 @@ li { padding: 5px; line-height: 1.7; }
 .row { background: var(--surface); border: 1px solid var(--line); padding: 16px; border-radius: 10px; margin: 10px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .row span { flex: 1; }
 textarea { width: 100%; min-height: 90px; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 #cook-instruction { font-size: 1.4rem; line-height: 1.8; min-height: 100px; }
+
+/* Share the cover, heading and facts tracks across each desktop row. */
+@media (min-width: 641px) {
+  #recipes .card, #recipes .card-content { display: grid; grid-template-rows: subgrid; row-gap: 0; }
+  #recipes .card { grid-row: span 3; }
+  #recipes .card-content { grid-row: span 2; }
+}
 
 @media (max-width: 640px) {
   main { padding: 18px 14px 40px; }
@@ -168,9 +177,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   #brand { font-size: 1.2rem; }
   .site-header nav { margin-top: 3px; gap: 3px; }
   .site-header nav button { padding: 4px 7px; font-size: .81rem; }
-  .browse-heading { display: block; margin: 0 0 14px; }
-  .browse-heading h1 { font-size: 1.95rem; }
-  #stats { margin-top: 5px; font-size: .78rem; }
+  #browse-title { margin: 0 0 14px; font-size: 1.95rem; }
   #search-form { padding: 12px; gap: 6px; border-radius: 12px; }
   .search-entry { gap: 8px; }
   .search-entry .primary { min-width: 0; padding-inline: 13px; }
@@ -200,11 +207,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   #result-count { margin: 16px 0 10px; font-size: .94rem; }
   #recipes { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   #recipes .card { display: grid; grid-template-columns: clamp(82px, 25vw, 128px) minmax(0, 1fr); align-items: stretch; }
-  #recipes .card > :is(img, .placeholder) { width: 100%; height: 100%; min-height: 94px; aspect-ratio: auto; }
+  #recipes .card > :is(img, .recipe-illustration) { width: 100%; height: 100%; min-height: 94px; aspect-ratio: auto; }
   #recipes .card-content { align-self: center; padding: 10px 12px; }
   #recipes .card h3 { font-size: 1.08rem; }
   .card-category { margin-bottom: 3px; }
+  .card-heading { padding-bottom: 6px; }
+  .card-facts { padding-top: 5px; }
+  .card-facts dd { font-size: .82rem; }
   #recipes .meta { margin-top: 5px; font-size: .78rem; }
-  #search-pager { gap: 12px; padding: 15px 0; margin-top: 15px; }
-  #search-pager button { padding-inline: 11px; }
+  #search-pager { gap: 6px; padding: 15px 0; margin-top: 15px; }
+  #search-pager button { padding-inline: 8px; font-size: .875rem; }
+  #page-label { font-size: .85rem; }
 }

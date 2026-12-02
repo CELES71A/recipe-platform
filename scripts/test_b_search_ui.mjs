@@ -39,7 +39,7 @@ async function installChecks() {
   await until(() => visible(el('#search-retry')), 'Initial list failure offered no retry');
   check(!cardNames().length && el('#result-count').textContent.includes('失败'), 'Initial list failure did not clear results');
   click('#search-retry');
-  await until(() => cardNames().length && el('#stats').textContent && !visible(el('#search-retry')), 'Initial retry failed');
+  await until(() => cardNames().length && !visible(el('#search-retry')), 'Initial retry failed');
   passed('initial list failure and retry', {cards:cardNames().length, message:el('#result-count').textContent});
   const nativeFetch = window.fetch.bind(window);
   let nextRule;
@@ -90,7 +90,8 @@ async function installChecks() {
     check(event?.q === q && event?.page === page, 'Unexpected request; expected ' + q + ', page ' + page);
     await until(() => event.delivered && same(cardNames(),event.names) && !visible(el('#search-retry')) &&
       el('#recipes').getAttribute('aria-busy') === 'false' &&
-      (event.total === 0 || el('#page-label').textContent.match(/\d+/)?.[0] === String(page)) &&
+      (event.total === 0 || el('#page-label').textContent ===
+        `第 ${page.toLocaleString('zh-CN')} 页 / 共 ${Math.ceil(event.total / event.size).toLocaleString('zh-CN')} 页`) &&
       (event.total === 0 ? /没有|无结果|未找到/.test(el('#result-count').textContent) :
         el('#result-count').textContent.replaceAll(',', '').includes(String(event.total))),
       'DOM did not render ' + q + ', page ' + page);
@@ -117,7 +118,7 @@ async function installChecks() {
     passed('filter edits and reversions do not search', {fields:selects, additionalRequests:events.length - n});
     draft('pasta');
     check(events.length === n && visible(el('#search-draft-note')) &&
-      el('#search-draft-note').textContent.includes('筛选条件有修改'), 'Draft unexpectedly searched or lacked a notice');
+      el('#search-draft-note').textContent.includes('尚未应用'), 'Draft unexpectedly searched or lacked a notice');
     draft('chicken');
     check(!visible(el('#search-draft-note')) && events.length === n, 'Restoring the committed value left a draft note or searched');
     draft('pasta');
@@ -200,6 +201,17 @@ async function installChecks() {
     check(el('#next').disabled && !el('#previous').disabled, 'Last-page boundary');
     check(cardNames().length === last.total - last.size * (pages - 1), 'Last page has the wrong number of cards');
     passed('first and last page boundaries', {query:last.q, total:last.total, pages, lastPageCards:last.names.length});
+    form.elements.max_minutes.value = '30';
+    form.requestSubmit();
+    const quick = await rendered(events.at(-1), 'Biryani', 1);
+    check(quick.total === 8 && el('#previous').disabled && el('#next').disabled, 'Duration filter should reset to its only page');
+    form.elements.max_minutes.value = '';
+    form.elements.min_rating.value = '5';
+    form.requestSubmit();
+    const rated = await rendered(events.at(-1), 'Biryani', 1);
+    check(rated.total === 32 && !el('#next').disabled, 'Rating filter should have two pages');
+    form.elements.min_rating.value = '';
+    passed('page count follows submitted duration and rating filters', {quick:quick.total, rated:rated.total});
   }
   async function sharedDetail() {
     const name = 'Low-Fat Berry Blue Frozen Dessert';
@@ -273,7 +285,7 @@ await withChrome(async client => {
     await client.evaluate('b3.' + test);
   }
   const report = {verifiedAt:new Date().toISOString(), browser:(await client.call('Browser.getVersion')).product,
-    base:site.href, homeStats:await client.evaluate("document.querySelector('#stats').textContent"),
+    base:site.href,
     method:'Real browser, local HTTP responses. Only designated list requests are delayed or failed in this tab.',
     checks:await client.evaluate('b3.results')};
   const json = JSON.stringify(report, null, 2) + '\n';

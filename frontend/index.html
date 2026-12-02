@@ -8,10 +8,7 @@
 </header>
 <main><p id="notice" role="status" aria-live="polite"></p>
 <section id="browse" aria-labelledby="browse-title">
-  <div class="browse-heading">
-    <h1 id="browse-title">今天，做点什么？</h1>
-    <p id="stats"></p>
-  </div>
+  <h1 id="browse-title">今天，做点什么？</h1>
   <form id="search-form" role="search" aria-label="食谱搜索">
     <div class="search-entry">
       <label>英文菜名<input name="q" type="search" placeholder="chicken / pasta" maxlength="100" enterkeyhint="search"></label>
@@ -20,33 +17,61 @@
     <button id="filter-toggle" type="button" aria-controls="search-options" aria-expanded="false">筛选与排序</button>
     <div id="search-options">
       <label>分类<select name="category_id"><option value="">所有分类</option></select></label>
-      <label>总时长<select name="max_minutes"><option value="">不限</option><option value="15">15分钟内</option><option value="30">30分钟内</option><option value="60">1小时内</option></select></label>
-      <label>来源评分<select name="min_rating"><option value="">不限</option><option value="4">4分以上</option><option value="4.5">4.5分以上</option></select></label>
-      <label>排序<select name="sort"><option value="id">默认</option><option value="rating">来源评分</option><option value="time">总时长</option></select></label>
+      <label>总时长<select name="max_minutes"><option value="">不限</option><option value="15">15 分钟内</option><option value="30">30 分钟内</option><option value="60">1 小时内</option><option value="240">4 小时内</option></select></label>
+      <label>来源评分<select name="min_rating">
+        <option value="">不限评分</option>
+        <option value="1">只看有评分</option>
+        <optgroup label="最低来源评分（满分 5 分）">
+          <option value="3">3 分及以上</option>
+          <option value="3.5">3.5 分及以上</option>
+          <option value="4">4 分及以上</option>
+          <option value="4.5">4.5 分及以上</option>
+          <option value="5">仅 5 分</option>
+        </optgroup>
+      </select></label>
+      <label>排序<select name="sort">
+        <option value="id">默认顺序</option>
+        <optgroup label="来源评价">
+          <option value="rating">评分从高到低</option>
+          <option value="review_count">评价数从多到少</option>
+        </optgroup>
+        <optgroup label="总时长">
+          <option value="time">用时从短到长</option>
+          <option value="time_desc">用时从长到短</option>
+        </optgroup>
+      </select></label>
     </div>
   </form>
-  <p id="search-draft-note" role="status" hidden>筛选条件有修改，点击「搜索食谱」后生效。</p>
+  <p id="search-draft-note" role="status" hidden>筛选尚未应用</p>
   <p id="result-count" role="status">正在加载食谱…</p>
   <button id="search-retry" type="button" hidden>重试</button>
   <div id="recipes" class="grid" aria-busy="true"></div>
-  <div id="search-pager" class="pager" hidden>
+  <nav id="search-pager" class="pager" aria-label="食谱结果分页" hidden>
     <button id="previous" type="button" disabled>上一页</button>
-    <span id="page-label"></span>
+    <span id="page-label" role="status" aria-atomic="true"></span>
     <button id="next" type="button" disabled>下一页</button>
-  </div>
+  </nav>
 </section>
 <section id="personal" hidden><h1>我的厨房</h1><h2>收藏</h2><div id="favorites" class="grid"></div><h2>我的评价</h2><div id="my-reviews"></div><h2>烹饪记录</h2><div id="history"></div></section>
-<section id="administration" hidden><h1>管理</h1><p>输入食谱 ID 可发布、下架或转为草稿。导入批次显示真实导入报告。</p><form id="status-form"><input name="id" type="number" min="1" required placeholder="食谱 ID"><select name="status"><option value="published">发布</option><option value="archived">下架</option><option value="draft">草稿</option></select><button>保存状态</button></form><pre id="import-history"></pre></section>
+<section id="administration" hidden>
+  <h1>食谱管理</h1>
+  <form id="status-form">
+    <label>食谱编号<input name="id" type="number" min="1" required></label>
+    <label>发布状态<select name="status"><option value="published">发布</option><option value="archived">下架</option><option value="draft">草稿</option></select></label>
+    <button>保存状态</button>
+  </form>
+  <h2>导入记录</h2><div id="import-history"></div>
+</section>
 <section id="ingredient-search" hidden aria-labelledby="ingredient-title">
-  <div class="hero"><p>COOK WITH WHAT YOU HAVE</p><h1 id="ingredient-title">食材找菜</h1><p>选出手头已有的食材，看看哪些菜最接近做得出来。</p></div>
+  <h1 id="ingredient-title">食材找菜</h1>
   <div class="ingredient-layout">
     <div class="ingredient-picker">
-      <h2>选择已有食材</h2>
+      <h2>选择食材</h2>
       <form id="ingredient-form" role="search">
-        <label for="ingredient-query">搜索食材（英文名称）<input id="ingredient-query" type="search" maxlength="100" placeholder="blueberries / salt" autocomplete="off"></label>
-        <button type="submit">搜索食材</button>
+        <label for="ingredient-query">英文食材名<input id="ingredient-query" type="search" maxlength="100" placeholder="blueberries / salt" autocomplete="off"></label>
+        <button type="submit">搜索</button>
       </form>
-      <p id="ingredient-options-status" role="status" aria-live="polite">搜索或从列表中选择食材。</p>
+      <p id="ingredient-options-status" role="status" aria-live="polite"></p>
       <p id="ingredient-options-error" role="alert" hidden></p>
       <button id="ingredient-options-retry" type="button" hidden>重试加载食材</button>
       <div id="ingredient-options" role="group" aria-label="可选食材" aria-busy="false"></div>
@@ -58,28 +83,28 @@
     </div>
     <div class="ingredient-pantry">
       <h2>已选食材 <span id="ingredient-selected-count" aria-live="polite">0</span></h2>
-      <p id="ingredient-selected-empty">尚未选择食材。</p>
       <ul id="ingredient-selected" aria-label="已选食材"></ul>
       <div class="actions">
         <form id="ingredient-match-form"><button id="ingredient-match-submit" type="submit" class="primary">找菜</button></form>
         <button id="ingredient-clear" type="button" disabled>清空已选</button>
       </div>
-      <p class="meta">最多选择 100 种。结果优先展示缺少食材最少的菜。</p>
     </div>
   </div>
-  <h2>匹配结果</h2>
-  <p id="ingredient-match-status" role="status" aria-live="polite">请先选择已有食材。</p>
-  <p id="ingredient-match-error" role="alert" hidden></p>
-  <button id="ingredient-match-retry" type="button" hidden>重试找菜</button>
-  <div id="ingredient-matches" class="grid" aria-label="匹配食谱" aria-busy="false"></div>
-  <div id="ingredient-match-pager" class="pager ingredient-pager" hidden>
-    <button id="ingredient-match-previous" type="button" aria-label="匹配结果上一页" disabled>上一页</button>
-    <span id="ingredient-match-page">第 1 页</span>
-    <button id="ingredient-match-next" type="button" aria-label="匹配结果下一页" disabled>下一页</button>
-  </div>
+  <section id="ingredient-results-panel" hidden aria-labelledby="ingredient-results-heading">
+    <h2 id="ingredient-results-heading">匹配结果</h2>
+    <p id="ingredient-match-status" role="status" aria-live="polite"></p>
+    <p id="ingredient-match-error" role="alert" hidden></p>
+    <button id="ingredient-match-retry" type="button" hidden>重试找菜</button>
+    <div id="ingredient-matches" class="grid" aria-label="匹配食谱" aria-busy="false"></div>
+    <div id="ingredient-match-pager" class="pager ingredient-pager" hidden>
+      <button id="ingredient-match-previous" type="button" aria-label="匹配结果上一页" disabled>上一页</button>
+      <span id="ingredient-match-page">第 1 页</span>
+      <button id="ingredient-match-next" type="button" aria-label="匹配结果下一页" disabled>下一页</button>
+    </div>
+  </section>
 </section>
 </main>
 <dialog id="auth-dialog"><form id="auth-form"><h2>登录 / 注册</h2><label>邮箱<input name="email" type="email" required maxlength="254" autocomplete="username"></label><label>密码（至少8位）<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label><p id="auth-error" role="alert"></p><button name="action" value="login" class="primary">登录</button><button name="action" value="register">注册</button><button type="button" id="close-auth">取消</button></form></dialog>
 <dialog id="detail-dialog" aria-labelledby="detail-title"><div id="detail"><div class="detail-heading"><h1 id="detail-title">食谱详情</h1><button type="button" id="close-detail" autofocus>关闭</button></div><div id="detail-body" role="region" aria-labelledby="detail-title" tabindex="0" aria-busy="false"><p id="detail-status" role="status" aria-live="polite"></p><button type="button" id="detail-retry" hidden>重试加载详情</button><div id="detail-content"></div></div></div></dialog>
-<dialog id="cook-dialog"><h2 id="cook-title"></h2><p id="cook-position"></p><p id="cook-instruction"></p><div class="actions"><button id="step-back">上一步</button><button id="step-next">下一步</button><button id="pause">暂停</button><button id="complete">完成烹饪</button><button id="close-cook">关闭</button></div><p>每次操作均保存到数据库；关闭后从“我的厨房”恢复。</p></dialog>
+<dialog id="cook-dialog" aria-labelledby="cook-title"><h2 id="cook-title"></h2><p id="cook-position"></p><p id="cook-instruction"></p><div class="actions"><button id="step-back">上一步</button><button id="step-next">下一步</button><button id="pause">暂停</button><button id="complete">完成烹饪</button><button id="close-cook">关闭</button></div></dialog>
 <script type="module" src="app.js"></script></body></html>

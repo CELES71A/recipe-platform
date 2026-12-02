@@ -45,7 +45,9 @@ async def database_unavailable(request,error):
     return JSONResponse(status_code=503,content={'code':'DATABASE_UNAVAILABLE','message':'数据库暂时不可用，请确认 DB Browser 没有未提交的写事务，稍后重试','request_id':request.state.request_id})
 
 def published(db,recipe_id):
-    row=db.execute("SELECT * FROM recipes WHERE id=? AND status='published'",(recipe_id,)).fetchone()
+    row=db.execute("""SELECT r.*, c.name AS category_name
+                      FROM recipes r LEFT JOIN categories c ON c.id=r.category_id
+                      WHERE r.id=? AND r.status='published'""",(recipe_id,)).fetchone()
     if not row:
         raise HTTPException(404,'食谱不存在或已下架')
     return row
@@ -76,13 +78,19 @@ def recipes(q: str=Query('',max_length=100),category_id: int | None=None,max_min
         where.append('r.total_seconds<=?'); values.append(max_minutes*60)
     if min_rating is not None:
         where.append('r.source_rating>=?'); values.append(min_rating)
-    order={'id':'r.id','rating':'r.source_rating DESC,r.id','time':'r.total_seconds IS NULL,r.total_seconds,r.id'}.get(sort)
+    order = {
+        'id': 'r.id',
+        'rating': 'r.source_rating DESC, r.id',
+        'review_count': 'r.source_review_count DESC, r.id',
+        'time': 'r.total_seconds IS NULL, r.total_seconds, r.id',
+        'time_desc': 'r.total_seconds DESC, r.id',
+    }.get(sort)
     if not order:
         raise HTTPException(422,'排序参数无效')
     clause=' AND '.join(where)
     with connect() as db:
         total=db.execute('SELECT count(*) FROM recipes r WHERE '+clause,values).fetchone()[0]
-        rows=db.execute('SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE '+clause+' ORDER BY '+order+' LIMIT ? OFFSET ?',values+[page_size,(page-1)*page_size]).fetchall()
+        rows=db.execute('SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,r.source_review_count,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE '+clause+' ORDER BY '+order+' LIMIT ? OFFSET ?',values+[page_size,(page-1)*page_size]).fetchall()
     return {'items':[dict(r) for r in rows],'total':total,'page':page,'page_size':page_size}
 @app.get('/api/v1/recipes/{recipe_id}')
 def detail(recipe_id: int):

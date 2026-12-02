@@ -142,6 +142,7 @@ try {
   }
   dom=new JSDOM(servedHTML,{url:baseline,runScripts:'outside-only'});
   globalThis.window=dom.window; globalThis.document=dom.window.document; globalThis.FormData=dom.window.FormData;
+  globalThis.Option=dom.window.Option;
   globalThis.alert=message=>{throw new Error(`Unexpected alert: ${message}`);};
   // Model the dialog state and close event used by the page handlers.
   dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
@@ -164,13 +165,16 @@ try {
     const response=await nativeFetch(parsed,options); record.status=response.status; return response;
   };
   await import(pathToFileURL(path.join(root,'frontend/app.js')));
-  await until(()=>text('result-count').includes('100'),'original home initialization');
+  await until(()=>q('recipes').querySelector('.card'),'first search results rendered');
 
   await check('navigation, empty selection and accessible native controls',async()=>{
     q('ingredient-nav').click();
     await until(()=>!optionBusy(),'initial options');
     assert.equal(q('browse').hidden,true); assert.equal(q('ingredient-search').hidden,false);
+    assert.equal(text('ingredient-options-status'),'');
+    assert.equal(q('ingredient-results-panel').hidden,true);
     await match(); assert.match(text('ingredient-match-error'),/至少选择一种/);
+    assert.equal(q('ingredient-results-panel').hidden,false);
     assert.equal(q('ingredient-match-error').getAttribute('role'),'alert');
     assert.equal(q('ingredient-query').labels.length,1);
     assert.equal(q('ingredient-options').querySelector('input').type,'checkbox');
@@ -247,14 +251,14 @@ try {
     failNext=url=>url.pathname==='/api/v1/ingredients';
     q('ingredient-query').value='blue'; submit('ingredient-form'); await until(()=>!optionBusy(),'lookup failure');
     assert.equal(q('ingredient-options-retry').hidden,false);
-    assert.match(text('ingredient-options-error'),/请求失败/);
+    assert.match(text('ingredient-options-error'),/网络|连接/);
     q('ingredient-options-retry').click(); await until(()=>!optionBusy(),'lookup retry');
     assert.match(text('ingredient-options'),/blueberries/); assert.equal(count(),2);
   });
   await check('match and detail request failure, retained input and retries',async()=>{
     failNext=url=>url.pathname==='/api/v1/recipe-matches';
     await match(); assert.equal(count(),2); assert.equal(q('ingredient-match-retry').hidden,false);
-    assert.match(text('ingredient-match-error'),/请求失败/);
+    assert.match(text('ingredient-match-error'),/网络|连接/);
     q('ingredient-match-retry').click(); await until(()=>!matchBusy(),'match retry');
     assert.match(recipe38().textContent,/50\.0%/);
     const detailPath='/api/v1/recipes/38';
@@ -263,7 +267,7 @@ try {
     failNext=url=>url.pathname===detailPath;
     recipe38().querySelector('button').click();
     await until(()=>q('detail-dialog').open && !q('detail-retry').hidden,'detail failure');
-    assert.match(text('detail-status'),/详情加载失败/);
+    assert.match(text('detail-status'),/网络连接失败/);
     assert.equal(q('detail-body').getAttribute('aria-busy'),'false');
     assert.equal(q('detail-content').children.length,0);
     q('detail-retry').click();
@@ -280,12 +284,12 @@ try {
   });
   await check('valid ingredient with no published candidates on independent database',async()=>{
     activeBase=noMatch; q('ingredient-clear').click(); await select(3,'vanilla yogurt'); await match();
-    assert.equal(cards().length,0); assert.match(text('ingredient-match-status'),/没有匹配的已发布食谱/);
+    assert.equal(cards().length,0); assert.equal(text('ingredient-match-status'),'没有匹配的食谱');
     assert.equal(q('ingredient-match-error').hidden,true); assert.equal(count(),1);
   });
   await check('unknown ingredient from real backend 422 and recovery',async()=>{
     activeBase=unknown; await match();
-    assert.match(text('ingredient-match-error'),/未知食材 ID：3/);
+    assert.equal(text('ingredient-match-error'),'部分已选食材已不可用，请重新选择。');
     assert.equal(q('ingredient-match-retry').hidden,false); assert.equal(count(),1);
     activeBase=baseline; q('ingredient-match-retry').click(); await until(()=>!matchBusy(),'unknown retry');
     assert.match(recipe38().textContent,/25\.0%/);

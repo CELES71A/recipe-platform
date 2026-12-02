@@ -17,7 +17,7 @@ SEARCH_URL = '/api/v1/recipes'
 CATEGORY = 7
 MINUTES = 30
 SIZE = 24
-FIELDS = ('id', 'name', 'category_name', 'total_seconds', 'source_rating')
+FIELDS = ('id', 'name', 'category_name', 'total_seconds', 'source_rating', 'source_review_count')
 
 
 def require(ok, message):
@@ -32,7 +32,7 @@ def fetch(opener, base, path):
 
 def candidates(db, q=None, category_id=None):
     # Use the FTS5 tokenizer for names. Python checks duration, ordering and page boundaries.
-    sql = '''SELECT r.id, r.name, r.total_seconds, r.source_rating, c.name AS category_name
+    sql = '''SELECT r.id, r.name, r.total_seconds, r.source_rating, r.source_review_count, c.name AS category_name
              FROM recipes r LEFT JOIN categories c ON c.id=r.category_id'''
     clauses = ["r.status='published'"]
     args = []
@@ -50,9 +50,13 @@ def reference(rows, params):
     if 'max_minutes' in params:
         limit = params['max_minutes'] * 60
         rows = [r for r in rows if r['total_seconds'] is not None and r['total_seconds'] <= limit]
+    if 'min_rating' in params:
+        rows = [r for r in rows if r['source_rating'] is not None and r['source_rating'] >= params['min_rating']]
     sort = params['sort']
-    if sort == 'rating':
-        return sorted(rows, key=lambda r: (r['source_rating'] is None, -(r['source_rating'] or 0), r['id']))
+    descending = {'rating': 'source_rating', 'review_count': 'source_review_count', 'time_desc': 'total_seconds'}
+    if sort in descending:
+        field = descending[sort]
+        return sorted(rows, key=lambda r: (r[field] is None, -(r[field] or 0), r['id']))
     if sort == 'time':
         return sorted(rows, key=lambda r: (r['total_seconds'] is None, r['total_seconds'] or 0, r['id']))
     return sorted(rows, key=lambda r: r['id'])
@@ -133,6 +137,14 @@ def main():
                                                    'page_1_last_id': left['id'], 'page_2_first_id': right['id']}
             records.append(record)
 
+        for minimum, sort in [(1, 'review_count'), (3, 'rating'), (3.5, 'id'), (4, 'time_desc'),
+                              (4.5, 'review_count'), (5, 'review_count')]:
+            params = {**common, 'q': 'chicken', 'min_rating': minimum, 'sort': sort}
+            ordered = reference(in_category, params)
+            last_page = max(1, (len(ordered) + SIZE - 1) // SIZE)
+            pages = sorted({1, min(2, last_page), last_page})
+            records.append(check_pages(opener, base, f'min_rating_{minimum}_{sort}', ordered, params, pages))
+
         missing = db.execute("""SELECT id,name FROM recipes WHERE status='published'
                                 AND total_seconds IS NULL ORDER BY id LIMIT 1""").fetchone()
         require(missing is not None, 'No real unknown-duration case is available')
@@ -158,7 +170,7 @@ def main():
         'database': path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.name,
         'table_counts': db_stats, 'base': base, 'route': SEARCH_URL, 'sqlite_reader': sqlite3.sqlite_version,
         'category': {'id': CATEGORY, 'name': category_name},
-        'method': 'SQLite reads published candidate rows; Python filters durations and sorts by the requested key and ID. Each HTTP page is compared in full on the listed fields, then requested again in reverse page order.',
+        'method': 'SQLite reads published candidate rows; Python filters duration and rating, then sorts by the requested key and ID. Each HTTP page is compared in full on the listed fields, then requested again in reverse page order.',
         'compared_fields': FIELDS, 'cases': records, 'passed': True,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
