@@ -1,0 +1,75 @@
+{
+  "finished_at": "2026-11-27T01:42:41+08:00",
+  "browser": "Chrome/158.0.8127.37",
+  "service": "http://127.0.0.1:8766",
+  "sqlite_file": "data/b_full.db",
+  "mode": "Browser DOM, HTTP GET, SQLite mode=ro",
+  "home": {
+    "displayed_stats": "522,517 道食谱 · 1,401,963 条来源评论 · 7,309 种食材名称",
+    "database_counts": {
+      "recipes": 522517,
+      "source_reviews": 1401963,
+      "ingredients": 7309
+    },
+    "published": 522517
+  },
+  "name_search": {
+    "query": "chicken",
+    "total": 49458,
+    "first_page_ids": [
+      44,
+      49,
+      71,
+      101,
+      112,
+      114,
+      139,
+      144,
+      150,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      166,
+      171,
+      172,
+      173,
+      174,
+      177,
+      179,
+      181
+    ],
+    "checks": "UI count and ordered names matched API; count and ordered IDs matched SQLite."
+  },
+  "details": [
+    {
+      "recipe_id": 38,
+      "search_terms": "Low-Fat Berry Blue Frozen Dessert",
+      "name": "Low-Fat Berry Blue Frozen Dessert",
+      "ui_search_matches": 1,
+      "ingredients": 4,
+      "steps": 9,
+      "local_reviews_shown": 0,
+      "source_reviews_shown": 4,
+      "unknown_quantities": 0,
+      "first_unknown_label": null,
+      "checks": "Rendered title, ordered ingredient names and quantities, steps, local and latest source reviews all matched the API and SQLite. Dialog closed successfully."
+    },
+    {
+      "recipe_id": 39,
+      "search_terms": "Biryani",
+      "name": "Biryani",
+      "ui_search_matches": 107,
+      "ingredients": 25,
+      "steps": 11,
+      "local_reviews_shown": 0,
+      "source_reviews_shown": 1,
+      "unknown_quantities": 25,
+      "first_unknown_label": "用量未知 · saffron",
+      "checks": "Rendered title, ordered ingredient names and quantities, steps, local and latest source reviews all matched the API and SQLite. Dialog closed successfully."
+    }
+  ]
+}

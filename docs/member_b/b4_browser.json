@@ -1,0 +1,587 @@
+{
+  "base": "http://127.0.0.1:8766/",
+  "recipe": 38,
+  "query": {
+    "q": "berry",
+    "category_id": 1,
+    "min_rating": 4.5
+  },
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "screenshots": [
+        "b4_screenshots/desktop-home.png",
+        "b4_screenshots/desktop-results.png",
+        "b4_screenshots/desktop-detail.png"
+      ],
+      "home": {
+        "width": 1440,
+        "contentWidth": 1425,
+        "docWidth": 1425,
+        "pageScroll": 0,
+        "searchSubmit": {
+          "x": 1163.5,
+          "y": 210.15625,
+          "width": 112,
+          "height": 44,
+          "right": 1275.5,
+          "bottom": 254.15625
+        },
+        "pager": {
+          "x": 128.5,
+          "y": 2342.5625,
+          "width": 1168,
+          "height": 89,
+          "right": 1296.5,
+          "bottom": 2431.5625
+        },
+        "buttons": [
+          {
+            "x": 597.609375,
+            "y": 2365.5625,
+            "width": 76,
+            "height": 44,
+            "right": 673.609375,
+            "bottom": 2409.5625
+          },
+          {
+            "x": 689.609375,
+            "y": 2376.75,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 735.390625,
+            "bottom": 2398.359375
+          },
+          {
+            "x": 751.390625,
+            "y": 2365.5625,
+            "width": 76,
+            "height": 44,
+            "right": 827.390625,
+            "bottom": 2409.5625
+          }
+        ],
+        "dialog": null,
+        "close": null,
+        "horizontalDetailOverflow": 0
+      },
+      "results": {
+        "width": 1440,
+        "contentWidth": 1440,
+        "docWidth": 1440,
+        "pageScroll": 0,
+        "searchSubmit": {
+          "x": 1171,
+          "y": 210.15625,
+          "width": 112,
+          "height": 44,
+          "right": 1283,
+          "bottom": 254.15625
+        },
+        "pager": {
+          "x": 136,
+          "y": 729.0625,
+          "width": 1168,
+          "height": 89,
+          "right": 1304,
+          "bottom": 818.0625
+        },
+        "buttons": [
+          {
+            "x": 605.109375,
+            "y": 752.0625,
+            "width": 76,
+            "height": 44,
+            "right": 681.109375,
+            "bottom": 796.0625
+          },
+          {
+            "x": 697.109375,
+            "y": 763.25,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 742.890625,
+            "bottom": 784.859375
+          },
+          {
+            "x": 758.890625,
+            "y": 752.0625,
+            "width": 76,
+            "height": 44,
+            "right": 834.890625,
+            "bottom": 796.0625
+          }
+        ],
+        "dialog": null,
+        "close": null,
+        "horizontalDetailOverflow": 0
+      },
+      "detail": {
+        "width": 1440,
+        "contentWidth": 1440,
+        "docWidth": 1440,
+        "pageScroll": 111,
+        "searchSubmit": {
+          "x": 1171,
+          "y": 99.15625,
+          "width": 112,
+          "height": 44,
+          "right": 1283,
+          "bottom": 143.15625
+        },
+        "pager": {
+          "x": 136,
+          "y": 2221.96875,
+          "width": 1168,
+          "height": 89,
+          "right": 1304,
+          "bottom": 2310.96875
+        },
+        "buttons": [
+          {
+            "x": 605.109375,
+            "y": 2244.96875,
+            "width": 76,
+            "height": 44,
+            "right": 681.109375,
+            "bottom": 2288.96875
+          },
+          {
+            "x": 697.109375,
+            "y": 2256.15625,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 742.890625,
+            "bottom": 2277.765625
+          },
+          {
+            "x": 758.890625,
+            "y": 2244.96875,
+            "width": 76,
+            "height": 44,
+            "right": 834.890625,
+            "bottom": 2288.96875
+          }
+        ],
+        "dialog": {
+          "x": 270,
+          "y": 54,
+          "width": 900,
+          "height": 792,
+          "right": 1170,
+          "bottom": 846
+        },
+        "close": {
+          "x": 1081,
+          "y": 75,
+          "width": 60,
+          "height": 44,
+          "right": 1141,
+          "bottom": 119
+        },
+        "horizontalDetailOverflow": 0
+      },
+      "keyboard": {
+        "onOpen": "close-detail",
+        "withinDialog": true,
+        "visible": true,
+        "outline": "solid",
+        "width": "2px"
+      },
+      "closeAfterScroll": {
+        "bodyScroll": 550,
+        "returnedScrollDifference": 0
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "screenshots": [
+        "b4_screenshots/mobile-home.png",
+        "b4_screenshots/mobile-results.png",
+        "b4_screenshots/mobile-detail.png"
+      ],
+      "home": {
+        "width": 390,
+        "contentWidth": 390,
+        "docWidth": 390,
+        "pageScroll": 0,
+        "searchSubmit": {
+          "x": 271,
+          "y": 223.015625,
+          "width": 92,
+          "height": 44,
+          "right": 363,
+          "bottom": 267.015625
+        },
+        "pager": {
+          "x": 14,
+          "y": 3210.921875,
+          "width": 362,
+          "height": 75,
+          "right": 376,
+          "bottom": 3285.921875
+        },
+        "buttons": [
+          {
+            "x": 88.109375,
+            "y": 3226.921875,
+            "width": 72,
+            "height": 44,
+            "right": 160.109375,
+            "bottom": 3270.921875
+          },
+          {
+            "x": 172.109375,
+            "y": 3238.109375,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 217.890625,
+            "bottom": 3259.71875
+          },
+          {
+            "x": 229.890625,
+            "y": 3226.921875,
+            "width": 72,
+            "height": 44,
+            "right": 301.890625,
+            "bottom": 3270.921875
+          }
+        ],
+        "dialog": null,
+        "close": null,
+        "horizontalDetailOverflow": 0
+      },
+      "results": {
+        "width": 390,
+        "contentWidth": 390,
+        "docWidth": 390,
+        "pageScroll": 0,
+        "searchSubmit": {
+          "x": 271,
+          "y": 223.015625,
+          "width": 92,
+          "height": 44,
+          "right": 363,
+          "bottom": 267.015625
+        },
+        "pager": {
+          "x": 14,
+          "y": 617.140625,
+          "width": 362,
+          "height": 75,
+          "right": 376,
+          "bottom": 692.140625
+        },
+        "buttons": [
+          {
+            "x": 88.109375,
+            "y": 633.140625,
+            "width": 72,
+            "height": 44,
+            "right": 160.109375,
+            "bottom": 677.140625
+          },
+          {
+            "x": 172.109375,
+            "y": 644.328125,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 217.890625,
+            "bottom": 665.9375
+          },
+          {
+            "x": 229.890625,
+            "y": 633.140625,
+            "width": 72,
+            "height": 44,
+            "right": 301.890625,
+            "bottom": 677.140625
+          }
+        ],
+        "dialog": null,
+        "close": null,
+        "horizontalDetailOverflow": 0
+      },
+      "detail": {
+        "width": 390,
+        "contentWidth": 390,
+        "docWidth": 390,
+        "pageScroll": 35,
+        "searchSubmit": {
+          "x": 271,
+          "y": 188.015625,
+          "width": 92,
+          "height": 44,
+          "right": 363,
+          "bottom": 232.015625
+        },
+        "pager": {
+          "x": 14,
+          "y": 3143.40625,
+          "width": 362,
+          "height": 75,
+          "right": 376,
+          "bottom": 3218.40625
+        },
+        "buttons": [
+          {
+            "x": 88.109375,
+            "y": 3159.40625,
+            "width": 72,
+            "height": 44,
+            "right": 160.109375,
+            "bottom": 3203.40625
+          },
+          {
+            "x": 172.109375,
+            "y": 3170.59375,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 217.890625,
+            "bottom": 3192.203125
+          },
+          {
+            "x": 229.890625,
+            "y": 3159.40625,
+            "width": 72,
+            "height": 44,
+            "right": 301.890625,
+            "bottom": 3203.40625
+          }
+        ],
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "close": {
+          "x": 314,
+          "y": 14,
+          "width": 60,
+          "height": 44,
+          "right": 374,
+          "bottom": 58
+        },
+        "horizontalDetailOverflow": 0
+      },
+      "keyboard": {
+        "onOpen": "close-detail",
+        "withinDialog": true,
+        "visible": true,
+        "outline": "solid",
+        "width": "2px"
+      },
+      "closeAfterScroll": {
+        "bodyScroll": 550,
+        "returnedScrollDifference": 0
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "screenshots": [],
+      "home": {
+        "width": 320,
+        "contentWidth": 320,
+        "docWidth": 320,
+        "pageScroll": 0,
+        "searchSubmit": {
+          "x": 201,
+          "y": 288.734375,
+          "width": 92,
+          "height": 44,
+          "right": 293,
+          "bottom": 332.734375
+        },
+        "pager": {
+          "x": 14,
+          "y": 3449.15625,
+          "width": 292,
+          "height": 75,
+          "right": 306,
+          "bottom": 3524.15625
+        },
+        "buttons": [
+          {
+            "x": 53.109375,
+            "y": 3465.15625,
+            "width": 72,
+            "height": 44,
+            "right": 125.109375,
+            "bottom": 3509.15625
+          },
+          {
+            "x": 137.109375,
+            "y": 3476.34375,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 182.890625,
+            "bottom": 3497.953125
+          },
+          {
+            "x": 194.890625,
+            "y": 3465.15625,
+            "width": 72,
+            "height": 44,
+            "right": 266.890625,
+            "bottom": 3509.15625
+          }
+        ],
+        "dialog": null,
+        "close": null,
+        "horizontalDetailOverflow": 0
+      },
+      "results": {
+        "width": 320,
+        "contentWidth": 320,
+        "docWidth": 320,
+        "pageScroll": 0,
+        "searchSubmit": {
+          "x": 201,
+          "y": 288.734375,
+          "width": 92,
+          "height": 44,
+          "right": 293,
+          "bottom": 332.734375
+        },
+        "pager": {
+          "x": 14,
+          "y": 715.546875,
+          "width": 292,
+          "height": 75,
+          "right": 306,
+          "bottom": 790.546875
+        },
+        "buttons": [
+          {
+            "x": 53.109375,
+            "y": 731.546875,
+            "width": 72,
+            "height": 44,
+            "right": 125.109375,
+            "bottom": 775.546875
+          },
+          {
+            "x": 137.109375,
+            "y": 742.734375,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 182.890625,
+            "bottom": 764.34375
+          },
+          {
+            "x": 194.890625,
+            "y": 731.546875,
+            "width": 72,
+            "height": 44,
+            "right": 266.890625,
+            "bottom": 775.546875
+          }
+        ],
+        "dialog": null,
+        "close": null,
+        "horizontalDetailOverflow": 0
+      },
+      "detail": {
+        "width": 320,
+        "contentWidth": 320,
+        "docWidth": 320,
+        "pageScroll": 101,
+        "searchSubmit": {
+          "x": 201,
+          "y": 187.734375,
+          "width": 92,
+          "height": 44,
+          "right": 293,
+          "bottom": 231.734375
+        },
+        "pager": {
+          "x": 14,
+          "y": 3369.796875,
+          "width": 292,
+          "height": 75,
+          "right": 306,
+          "bottom": 3444.796875
+        },
+        "buttons": [
+          {
+            "x": 53.109375,
+            "y": 3385.796875,
+            "width": 72,
+            "height": 44,
+            "right": 125.109375,
+            "bottom": 3429.796875
+          },
+          {
+            "x": 137.109375,
+            "y": 3396.984375,
+            "width": 45.78125,
+            "height": 21.609375,
+            "right": 182.890625,
+            "bottom": 3418.59375
+          },
+          {
+            "x": 194.890625,
+            "y": 3385.796875,
+            "width": 72,
+            "height": 44,
+            "right": 266.890625,
+            "bottom": 3429.796875
+          }
+        ],
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 844,
+          "right": 320,
+          "bottom": 844
+        },
+        "close": {
+          "x": 244,
+          "y": 14,
+          "width": 60,
+          "height": 44,
+          "right": 304,
+          "bottom": 58
+        },
+        "horizontalDetailOverflow": 0
+      },
+      "keyboard": {
+        "onOpen": "close-detail",
+        "withinDialog": true,
+        "visible": true,
+        "outline": "solid",
+        "width": "2px"
+      },
+      "closeAfterScroll": {
+        "bodyScroll": 550,
+        "returnedScrollDifference": 0
+      }
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": 43,
+      "test": "missing image, same card/detail placeholder",
+      "placeholder": "暂无图片"
+    },
+    {
+      "id": 39,
+      "test": "detail retry, failed image, missing quantities",
+      "unknown": 25
+    },
+    {
+      "test": "ingredient entry restores focus, scroll and selection on Escape",
+      "matchTitle": "Maine Sunrise",
+      "returnedScrollDifference": 0
+    }
+  ],
+  "browser": "Chrome/158.0.8127.37",
+  "finishedAt": "2026-11-26T19:04:26.309Z"
+}

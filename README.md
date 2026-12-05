@@ -63,7 +63,7 @@ data/raw/reviews.csv
 
 重复导入按来源 ID 更新，不重复增加记录；食材和步骤按当前导入范围重建，本站账户、收藏、评价和进度不清空。来源文件必须来自同一数据集，ID 与本系统用户 ID 不混用。中间文件和原始文件均不提交 Git。
 
-部分来源食材数量与用量数量不一致。此时业务用量标记未知，原始完整字段保存在 source_recipe_records.raw_json，绝不强行错位配对。历史 0 分保留 raw_rating=0，规范评分置 NULL。营养值保留原文，页面提示口径未核实。
+部分来源食材数量与用量数量不一致。此时业务用量标记未知，原始完整字段保存在 source_recipe_records.raw_json，绝不强行错位配对。历史 0 分保留 raw_rating=0，规范评分置 NULL。详情页的「营养信息」默认收起，展开可查看来源数值。单位与对应份量标为「未提供」。
 
 项目默认数据库文件为 data/recipe_platform.db。
 
@@ -162,7 +162,7 @@ Python 函数/文件使用 snake_case，JavaScript 变量/函数使用 camelCase
 | 功能 | 操作与数据说明 |
 | --- | --- |
 | 食谱搜索 | 使用 FTS5 按英文单词检索菜名，支持分类、总时长、来源评分筛选及分页 |
-| 食谱详情 | 展示图片、食材、用量、制作步骤、营养原值及来源评论；外部图片失效时使用占位显示 |
+| 食谱详情 | 展示图片、食材、用量、制作步骤、营养原值及来源评论。来源照片缺失或加载失败时，列表和详情使用同一幅本地分类插画。 |
 | 注册与登录 | 使用邮箱和密码注册、登录、退出；登录状态通过 HttpOnly Cookie 保存 |
 | 收藏 | 食谱保存至默认收藏夹，个人页面支持查看和取消收藏 |
 | 评分与评论 | 支持提交 1–5 分、填写评论、更新本人评价和删除本人评价 |
@@ -200,4 +200,16 @@ $env:APP_DB_PATH = 'data/sample.db'
 ```
 
 详细检查范围见 docs/database_design.md。运行完成后使用 Ctrl+C 停止测试服务。正式使用时清除测试终端的 APP_DB_PATH，或重新打开终端，以免连到 sample.db。
+
+## 11. 成员 A：食材找菜
+
+导航「食材找菜」支持搜索／分页选择已有食材、可移除标签、匹配与缺少清单、覆盖率和食谱详情。两个接口为 `GET /api/v1/ingredients` 与 `POST /api/v1/recipe-matches`，默认后端入口已注册，无前端构建步骤。
+
+见 [完整复现与交付说明](docs/member_a/README.md)、[接口示例](docs/member_a/api.md)、[验收与全量摘要](docs/member_a/verification.md)、[录屏步骤](docs/member_a/demo.md)。从新克隆可用 `scripts/prepare_ingredient_fixtures.py` 从外部 CSV 生成所有本地测试前置文件；无需复制成员电脑上的忽略目录。Python 参考依赖见 `backend/requirements-locked.txt`；DOM 测试依赖单独锁定于 `tests/ui/`，运行页面不需要 npm。
+
+## 12. 成员 B 的搜索与详情页
+
+结果底部显示当前页与总页数，可用上一页和下一页浏览。每次提交筛选后从第 1 页开始，按新命中数重新计算总页数。手机首页可展开筛选，搜索结果和食材匹配结果共用食谱详情弹窗。关闭详情后，焦点回到打开它的按钮。
+
+[搜索实现、全量库性能基线与复跑步骤](docs/member_b/README.md) · [桌面与手机截图、共享样式](docs/member_b/b4.md)
 
