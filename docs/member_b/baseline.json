@@ -1,0 +1,1330 @@
+{
+  "started_utc": "2026-11-26T17:43:03.884071+00:00",
+  "base": "http://127.0.0.1:8766",
+  "git_commit": "564884f7bbc31b1dc5c779f7d01d091b2f66e20d",
+  "git_branch": "feat/b-search-ui",
+  "tracked_changes": [],
+  "backend_main_sha256": "1cd47e6158e34577627a4d5d6ea91c591b45919e623e849bc459b5f83fcda59f",
+  "benchmark_sha256": "0426ac917de8076c549dfb8e5d4547a53cc0e5e9d2bc783ef8b2693e6f1e2167",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "fastapi": "0.162.0",
+    "uvicorn": "0.54.0"
+  },
+  "database": {
+    "path": "data/b_full.db",
+    "main_file_bytes": 3511345152,
+    "table_counts": {
+      "recipes": 522517,
+      "source_reviews": 1401963,
+      "ingredients": 7309
+    },
+    "stats_match_http": true,
+    "journal_mode": "wal",
+    "migrations": [
+      1,
+      2
+    ]
+  },
+  "category": {
+    "id": 7,
+    "name": "Chicken"
+  },
+  "method": {
+    "warmups": 1,
+    "measured_runs": 5,
+    "units": "ms",
+    "clock": "perf_counter_ns",
+    "cache": "Warm OS cache; processes and OS caches are not reset between cases.",
+    "http": "Serial loopback GET, through complete body read; excludes JSON decode, DOM and external images.",
+    "sql": "Captured parameterized handler statements. Each cycle opens one fresh read-only SQLite connection. Timed execute + fetchall per statement; excludes connect, planning diagnostics and hashing.",
+    "validation": "Compared canonical full response hashes across warmup and five timed requests and to the direct local handler. Checked every SQL replay and SQL total/page IDs against HTTP."
+  },
+  "cases": [
+    {
+      "name": "name_chicken",
+      "request": "GET /api/v1/recipes?q=chicken&sort=id&page=1&page_size=24",
+      "parameters": {
+        "q": "chicken",
+        "sort": "id",
+        "page": 1,
+        "page_size": 24
+      },
+      "result": {
+        "total": 49458,
+        "page": 1,
+        "page_size": 24,
+        "ids": [
+          44,
+          49,
+          71,
+          101,
+          112,
+          114,
+          139,
+          144,
+          150,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          166,
+          171,
+          172,
+          173,
+          174,
+          177,
+          179,
+          181
+        ]
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 108.7044,
+          "measured_ms": [
+            113.6652,
+            117.864,
+            112.4224,
+            111.9919,
+            119.7003
+          ],
+          "median_ms": 113.6652
+        },
+        "payload_sha256": "f56e96729909f4d548238ec2e786908f44914e2d744d2d66ea9b62ea9101a831",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "total_count",
+          "sql": "SELECT count(*) FROM recipes r WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?)",
+          "bindings": [
+            "\"chicken\""
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 9,
+              "parent": 7,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "caf2d492de72a8b1e8b649c64e49d3b2b60bbb807f9a1ec1fda3802d43d1c1d6",
+          "time": {
+            "warmup_ms": 92.0894,
+            "measured_ms": [
+              89.5348,
+              89.0848,
+              88.126,
+              90.0362,
+              87.5657
+            ],
+            "median_ms": 89.0848
+          }
+        },
+        {
+          "name": "page_rows",
+          "sql": "SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) ORDER BY r.id LIMIT ? OFFSET ?",
+          "bindings": [
+            "\"chicken\"",
+            24,
+            0
+          ],
+          "plan": [
+            {
+              "id": 8,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 14,
+              "parent": 12,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            },
+            {
+              "id": 31,
+              "parent": 0,
+              "notused": 35,
+              "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ],
+          "rows_returned": 24,
+          "rows_sha256": "ce4dc3804b92eeeb71786a7c5008a08684396dff21916aab9a5b0bc65e9a7133",
+          "time": {
+            "warmup_ms": 5.4788,
+            "measured_ms": [
+              5.3262,
+              5.4312,
+              5.663,
+              5.8651,
+              5.8749
+            ],
+            "median_ms": 5.663
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "name_zero_hits",
+      "request": "GET /api/v1/recipes?q=zzzbnomatchfoodqueryzz&sort=id&page=1&page_size=24",
+      "parameters": {
+        "q": "zzzbnomatchfoodqueryzz",
+        "sort": "id",
+        "page": 1,
+        "page_size": 24
+      },
+      "result": {
+        "total": 0,
+        "page": 1,
+        "page_size": 24,
+        "ids": []
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 18.2264,
+          "measured_ms": [
+            2.9366,
+            25.4889,
+            15.6438,
+            2.8124,
+            28.8123
+          ],
+          "median_ms": 15.6438
+        },
+        "payload_sha256": "b9aa2e3880f49947b95ea66b3e81a9c8d9b62e0f2036eec5016276e05553a97b",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "total_count",
+          "sql": "SELECT count(*) FROM recipes r WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?)",
+          "bindings": [
+            "\"zzzbnomatchfoodqueryzz\""
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 9,
+              "parent": 7,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "e857b2462e1225a9cec2b61b6e633fe33ebb8d9b167ee329868b5d30deac4f03",
+          "time": {
+            "warmup_ms": 0.4049,
+            "measured_ms": [
+              0.3856,
+              0.3948,
+              0.4169,
+              0.4119,
+              0.424
+            ],
+            "median_ms": 0.4119
+          }
+        },
+        {
+          "name": "page_rows",
+          "sql": "SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) ORDER BY r.id LIMIT ? OFFSET ?",
+          "bindings": [
+            "\"zzzbnomatchfoodqueryzz\"",
+            24,
+            0
+          ],
+          "plan": [
+            {
+              "id": 8,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 14,
+              "parent": 12,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            },
+            {
+              "id": 31,
+              "parent": 0,
+              "notused": 35,
+              "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ],
+          "rows_returned": 0,
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "time": {
+            "warmup_ms": 0.0662,
+            "measured_ms": [
+              0.0633,
+              0.0569,
+              0.0692,
+              0.0629,
+              0.0675
+            ],
+            "median_ms": 0.0633
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "chicken_within_30min",
+      "request": "GET /api/v1/recipes?q=chicken&max_minutes=30&sort=id&page=1&page_size=24",
+      "parameters": {
+        "q": "chicken",
+        "max_minutes": 30,
+        "sort": "id",
+        "page": 1,
+        "page_size": 24
+      },
+      "result": {
+        "total": 13965,
+        "page": 1,
+        "page_size": 24,
+        "ids": [
+          177,
+          181,
+          238,
+          240,
+          282,
+          322,
+          503,
+          542,
+          715,
+          773,
+          780,
+          898,
+          931,
+          993,
+          1128,
+          1236,
+          1524,
+          1525,
+          1536,
+          1594,
+          1636,
+          1753,
+          1807,
+          1861
+        ]
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 121.2603,
+          "measured_ms": [
+            106.1891,
+            111.6913,
+            124.9443,
+            120.4086,
+            105.5638
+          ],
+          "median_ms": 111.6913
+        },
+        "payload_sha256": "870d2356141dc53282e1d5d4fb98e154bc7da6ade265ab9a33719a9e011c4161",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "total_count",
+          "sql": "SELECT count(*) FROM recipes r WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) AND r.total_seconds<=?",
+          "bindings": [
+            "\"chicken\"",
+            1800
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 9,
+              "parent": 7,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "2bca28c5efb057abf4434284e033d05cb9b127753b6080e8548046d5fbed850d",
+          "time": {
+            "warmup_ms": 87.6221,
+            "measured_ms": [
+              88.8067,
+              91.931,
+              87.8598,
+              90.4917,
+              94.6127
+            ],
+            "median_ms": 90.4917
+          }
+        },
+        {
+          "name": "page_rows",
+          "sql": "SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) AND r.total_seconds<=? ORDER BY r.id LIMIT ? OFFSET ?",
+          "bindings": [
+            "\"chicken\"",
+            1800,
+            24,
+            0
+          ],
+          "plan": [
+            {
+              "id": 8,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 14,
+              "parent": 12,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            },
+            {
+              "id": 33,
+              "parent": 0,
+              "notused": 35,
+              "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ],
+          "rows_returned": 24,
+          "rows_sha256": "0312e7dbcd17034ce73f8c99086e47fe792657e08f4ee92c04393ed5ad9aecde",
+          "time": {
+            "warmup_ms": 5.6817,
+            "measured_ms": [
+              5.3545,
+              5.3831,
+              5.5764,
+              6.156,
+              5.4372
+            ],
+            "median_ms": 5.4372
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "category_within_30min",
+      "request": "GET /api/v1/recipes?category_id=7&max_minutes=30&sort=id&page=1&page_size=24",
+      "parameters": {
+        "category_id": 7,
+        "max_minutes": 30,
+        "sort": "id",
+        "page": 1,
+        "page_size": 24
+      },
+      "result": {
+        "total": 3248,
+        "page": 1,
+        "page_size": 24,
+        "ids": [
+          322,
+          715,
+          898,
+          993,
+          1536,
+          1861,
+          2235,
+          2251,
+          2309,
+          2459,
+          2747,
+          2790,
+          2873,
+          3019,
+          3020,
+          3023,
+          3024,
+          3096,
+          3117,
+          3158,
+          3166,
+          3234,
+          3436,
+          3443
+        ]
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 59.6761,
+          "measured_ms": [
+            34.6148,
+            55.9773,
+            45.3871,
+            34.4527,
+            38.6115
+          ],
+          "median_ms": 38.6115
+        },
+        "payload_sha256": "58ed49085dbfd4b60a51b54b031576c68f3c84b5564f7eb054407e47e1f7e914",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "total_count",
+          "sql": "SELECT count(*) FROM recipes r WHERE r.status='published' AND r.category_id=? AND r.total_seconds<=?",
+          "bindings": [
+            7,
+            1800
+          ],
+          "plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 129,
+              "detail": "SEARCH r USING INDEX idx_recipes_category (category_id=?)"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "9698e72157054d79925479b98eafe18481314d863f690647a988c8437984b462",
+          "time": {
+            "warmup_ms": 28.6048,
+            "measured_ms": [
+              30.4043,
+              33.1825,
+              28.7596,
+              28.559,
+              29.2444
+            ],
+            "median_ms": 29.2444
+          }
+        },
+        {
+          "name": "page_rows",
+          "sql": "SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.category_id=? AND r.total_seconds<=? ORDER BY r.id LIMIT ? OFFSET ?",
+          "bindings": [
+            7,
+            1800,
+            24,
+            0
+          ],
+          "plan": [
+            {
+              "id": 9,
+              "parent": 0,
+              "notused": 129,
+              "detail": "SEARCH r USING INDEX idx_recipes_category (category_id=?)"
+            },
+            {
+              "id": 20,
+              "parent": 0,
+              "notused": 35,
+              "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ],
+          "rows_returned": 24,
+          "rows_sha256": "e5d978408dc0352d61735143954ad977e9f1e68b3a95ba5aa5606a0fc653070e",
+          "time": {
+            "warmup_ms": 0.2226,
+            "measured_ms": [
+              0.2372,
+              0.2254,
+              0.227,
+              0.217,
+              0.2105
+            ],
+            "median_ms": 0.2254
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "combined_page_1",
+      "request": "GET /api/v1/recipes?q=chicken&category_id=7&max_minutes=30&sort=id&page=1&page_size=24",
+      "parameters": {
+        "q": "chicken",
+        "category_id": 7,
+        "max_minutes": 30,
+        "sort": "id",
+        "page": 1,
+        "page_size": 24
+      },
+      "result": {
+        "total": 2827,
+        "page": 1,
+        "page_size": 24,
+        "ids": [
+          322,
+          715,
+          898,
+          993,
+          1536,
+          1861,
+          2235,
+          2251,
+          2309,
+          2459,
+          2873,
+          3019,
+          3020,
+          3023,
+          3024,
+          3096,
+          3117,
+          3158,
+          3166,
+          3234,
+          3436,
+          3443,
+          3447,
+          3453
+        ]
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 119.7019,
+          "measured_ms": [
+            120.065,
+            122.7067,
+            100.0797,
+            115.3556,
+            98.8076
+          ],
+          "median_ms": 115.3556
+        },
+        "payload_sha256": "17f88d1458bebbc5fac505f583ef922974217bc43c55e2da9d93119ba44b150b",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "total_count",
+          "sql": "SELECT count(*) FROM recipes r WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) AND r.category_id=? AND r.total_seconds<=?",
+          "bindings": [
+            "\"chicken\"",
+            7,
+            1800
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 9,
+              "parent": 7,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "3cca8ade1ccae8183a372b4b7bcafe24ed08727fe4fe5d059ce34fa13e209b77",
+          "time": {
+            "warmup_ms": 88.1459,
+            "measured_ms": [
+              88.2762,
+              89.0708,
+              90.2741,
+              89.0882,
+              92.1632
+            ],
+            "median_ms": 89.0882
+          }
+        },
+        {
+          "name": "page_rows",
+          "sql": "SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) AND r.category_id=? AND r.total_seconds<=? ORDER BY r.id LIMIT ? OFFSET ?",
+          "bindings": [
+            "\"chicken\"",
+            7,
+            1800,
+            24,
+            0
+          ],
+          "plan": [
+            {
+              "id": 8,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 14,
+              "parent": 12,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            },
+            {
+              "id": 35,
+              "parent": 0,
+              "notused": 35,
+              "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ],
+          "rows_returned": 24,
+          "rows_sha256": "4bd8465f2bd646f41f9e335b053b21337234b2e5fa288c8302801bd1b6b1a6b7",
+          "time": {
+            "warmup_ms": 5.7459,
+            "measured_ms": [
+              5.7114,
+              5.9079,
+              5.6375,
+              5.6389,
+              6.3162
+            ],
+            "median_ms": 5.7114
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "combined_page_2",
+      "request": "GET /api/v1/recipes?q=chicken&category_id=7&max_minutes=30&sort=id&page=2&page_size=24",
+      "parameters": {
+        "q": "chicken",
+        "category_id": 7,
+        "max_minutes": 30,
+        "sort": "id",
+        "page": 2,
+        "page_size": 24
+      },
+      "result": {
+        "total": 2827,
+        "page": 2,
+        "page_size": 24,
+        "ids": [
+          3598,
+          3610,
+          3627,
+          3657,
+          3663,
+          3668,
+          3701,
+          3823,
+          4186,
+          4510,
+          4639,
+          5146,
+          5211,
+          6575,
+          6626,
+          6914,
+          7313,
+          7399,
+          7508,
+          7679,
+          7681,
+          7686,
+          7704,
+          7849
+        ]
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 125.4333,
+          "measured_ms": [
+            98.4277,
+            115.6337,
+            103.7849,
+            100.6411,
+            108.4475
+          ],
+          "median_ms": 103.7849
+        },
+        "payload_sha256": "09dc15b97f1078c76a95de920c8031c5bbfff4e141530749f29cd702c2f5da65",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "total_count",
+          "sql": "SELECT count(*) FROM recipes r WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) AND r.category_id=? AND r.total_seconds<=?",
+          "bindings": [
+            "\"chicken\"",
+            7,
+            1800
+          ],
+          "plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 9,
+              "parent": 7,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "3cca8ade1ccae8183a372b4b7bcafe24ed08727fe4fe5d059ce34fa13e209b77",
+          "time": {
+            "warmup_ms": 87.0143,
+            "measured_ms": [
+              89.2421,
+              89.6887,
+              88.4397,
+              89.4321,
+              89.9184
+            ],
+            "median_ms": 89.4321
+          }
+        },
+        {
+          "name": "page_rows",
+          "sql": "SELECT r.id,r.name,r.description,r.image_url,r.total_seconds,r.source_rating,c.name category_name FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (SELECT rowid FROM recipe_search WHERE recipe_search MATCH ?) AND r.category_id=? AND r.total_seconds<=? ORDER BY r.id LIMIT ? OFFSET ?",
+          "bindings": [
+            "\"chicken\"",
+            7,
+            1800,
+            24,
+            24
+          ],
+          "plan": [
+            {
+              "id": 8,
+              "parent": 0,
+              "notused": 90,
+              "detail": "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 0,
+              "detail": "LIST SUBQUERY 1"
+            },
+            {
+              "id": 14,
+              "parent": 12,
+              "notused": 156,
+              "detail": "SCAN recipe_search VIRTUAL TABLE INDEX 0:M1"
+            },
+            {
+              "id": 35,
+              "parent": 0,
+              "notused": 35,
+              "detail": "SEARCH c USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+            }
+          ],
+          "rows_returned": 24,
+          "rows_sha256": "f062b1424159bbdee81b3efceeae9cfc5df4741e3ec3d827674ce8fa4b5d21f2",
+          "time": {
+            "warmup_ms": 6.6933,
+            "measured_ms": [
+              6.5781,
+              6.1151,
+              6.13,
+              5.7326,
+              6.0475
+            ],
+            "median_ms": 6.1151
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "detail_38",
+      "request": "GET /api/v1/recipes/38",
+      "parameters": {
+        "recipe_id": 38
+      },
+      "result": {
+        "id": 38,
+        "name": "Low-Fat Berry Blue Frozen Dessert",
+        "steps": 9,
+        "ingredients": 4,
+        "unknown_quantities": 0,
+        "local_reviews_returned": 0,
+        "source_reviews_returned": 4
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 21.651,
+          "measured_ms": [
+            13.8438,
+            16.2354,
+            14.8036,
+            15.2662,
+            15.0737
+          ],
+          "median_ms": 15.0737
+        },
+        "payload_sha256": "5d44b5e4eb3870a1f38c601defac9a5571357c3b366b1c9326c4e416c88b90df",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "recipe",
+          "sql": "SELECT * FROM recipes WHERE id=? AND status='published'",
+          "bindings": [
+            38
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 33,
+              "detail": "SEARCH recipes USING INTEGER PRIMARY KEY (rowid=?)"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "9089ef7743fda048ac259e2666067ac63ac62d5e5f6193041f93b0348579501d",
+          "time": {
+            "warmup_ms": 0.3035,
+            "measured_ms": [
+              0.3005,
+              0.3272,
+              0.3391,
+              0.3042,
+              0.3083
+            ],
+            "median_ms": 0.3083
+          }
+        },
+        {
+          "name": "steps",
+          "sql": "SELECT position,instruction FROM recipe_steps WHERE recipe_id=? ORDER BY position",
+          "bindings": [
+            38
+          ],
+          "plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 59,
+              "detail": "SEARCH recipe_steps USING INDEX sqlite_autoindex_recipe_steps_1 (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 9,
+          "rows_sha256": "56c5c6a9fc9c1002cc02373b02861b6df41b729e3cc0e1c4323da10f6f9a88f2",
+          "time": {
+            "warmup_ms": 0.0262,
+            "measured_ms": [
+              0.0248,
+              0.0261,
+              0.0246,
+              0.026,
+              0.0253
+            ],
+            "median_ms": 0.0253
+          }
+        },
+        {
+          "name": "ingredients",
+          "sql": "SELECT i.name,ri.quantity FROM recipe_ingredients ri JOIN ingredients i ON i.id=ri.ingredient_id WHERE ri.recipe_id=? ORDER BY ri.position",
+          "bindings": [
+            38
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 60,
+              "detail": "SEARCH ri USING INDEX sqlite_autoindex_recipe_ingredients_1 (recipe_id=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 40,
+              "detail": "SEARCH i USING INTEGER PRIMARY KEY (rowid=?)"
+            }
+          ],
+          "rows_returned": 4,
+          "rows_sha256": "3e8a0f21fb6faeefb2237d5f27ebcae8ba8fddf2499ad6ac49925bbfef4d29a3",
+          "time": {
+            "warmup_ms": 0.0402,
+            "measured_ms": [
+              0.037,
+              0.0493,
+              0.038,
+              0.0391,
+              0.0387
+            ],
+            "median_ms": 0.0387
+          }
+        },
+        {
+          "name": "local_reviews",
+          "sql": "SELECT v.id,v.rating,v.body FROM reviews v WHERE recipe_id=? ORDER BY v.id DESC LIMIT 20",
+          "bindings": [
+            38
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 61,
+              "detail": "SEARCH v USING INDEX idx_reviews_recipe (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 0,
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "time": {
+            "warmup_ms": 0.0119,
+            "measured_ms": [
+              0.0118,
+              0.0222,
+              0.0112,
+              0.0122,
+              0.0176
+            ],
+            "median_ms": 0.0122
+          }
+        },
+        {
+          "name": "local_rating",
+          "sql": "SELECT count(rating) count,avg(rating) average FROM reviews WHERE recipe_id=?",
+          "bindings": [
+            38
+          ],
+          "plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 61,
+              "detail": "SEARCH reviews USING INDEX idx_reviews_recipe (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "b078846824ea7ecb6f972c6f63bb2c5415a81ec8b2efaba2772dbe1f5bb946e2",
+          "time": {
+            "warmup_ms": 0.0107,
+            "measured_ms": [
+              0.0099,
+              0.013,
+              0.01,
+              0.0107,
+              0.0109
+            ],
+            "median_ms": 0.0107
+          }
+        },
+        {
+          "name": "source_reviews",
+          "sql": "SELECT id,rating,body,source_author_id FROM source_reviews WHERE recipe_id=? ORDER BY id DESC LIMIT 20",
+          "bindings": [
+            38
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 56,
+              "detail": "SEARCH source_reviews USING INDEX idx_source_reviews_recipe (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 4,
+          "rows_sha256": "b857ca6004b15bc3ab0bc4ebb08aa9099b0330e1a13536c1744c91735a0b6827",
+          "time": {
+            "warmup_ms": 0.0431,
+            "measured_ms": [
+              0.0396,
+              0.0493,
+              0.0388,
+              0.0403,
+              0.0402
+            ],
+            "median_ms": 0.0402
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    },
+    {
+      "name": "detail_unknown_quantity",
+      "request": "GET /api/v1/recipes/39",
+      "parameters": {
+        "recipe_id": 39
+      },
+      "result": {
+        "id": 39,
+        "name": "Biryani",
+        "steps": 11,
+        "ingredients": 25,
+        "unknown_quantities": 25,
+        "local_reviews_returned": 0,
+        "source_reviews_returned": 1
+      },
+      "http": {
+        "time": {
+          "warmup_ms": 25.4719,
+          "measured_ms": [
+            15.4671,
+            15.2786,
+            2.6729,
+            12.7908,
+            16.0117
+          ],
+          "median_ms": 15.2786
+        },
+        "payload_sha256": "71710e2a50a0f2bdf7c4e056c13a64c22c013dbf763673fe09d2490b1a830beb",
+        "all_six_payloads_identical": true,
+        "matches_local_handler": true
+      },
+      "sql": [
+        {
+          "name": "recipe",
+          "sql": "SELECT * FROM recipes WHERE id=? AND status='published'",
+          "bindings": [
+            39
+          ],
+          "plan": [
+            {
+              "id": 2,
+              "parent": 0,
+              "notused": 33,
+              "detail": "SEARCH recipes USING INTEGER PRIMARY KEY (rowid=?)"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "b85dbbbd53c9ed104f673cea4ee0ec6330301d88d63359fc1adf8e4ed888834d",
+          "time": {
+            "warmup_ms": 0.3088,
+            "measured_ms": [
+              0.308,
+              0.3189,
+              0.3159,
+              0.3253,
+              0.3509
+            ],
+            "median_ms": 0.3189
+          }
+        },
+        {
+          "name": "steps",
+          "sql": "SELECT position,instruction FROM recipe_steps WHERE recipe_id=? ORDER BY position",
+          "bindings": [
+            39
+          ],
+          "plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 59,
+              "detail": "SEARCH recipe_steps USING INDEX sqlite_autoindex_recipe_steps_1 (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 11,
+          "rows_sha256": "881908cbc2825785c7a4e3f0d009484602b22a663da9794152223d758cb4d429",
+          "time": {
+            "warmup_ms": 0.0282,
+            "measured_ms": [
+              0.0262,
+              0.0258,
+              0.0266,
+              0.0274,
+              0.0266
+            ],
+            "median_ms": 0.0266
+          }
+        },
+        {
+          "name": "ingredients",
+          "sql": "SELECT i.name,ri.quantity FROM recipe_ingredients ri JOIN ingredients i ON i.id=ri.ingredient_id WHERE ri.recipe_id=? ORDER BY ri.position",
+          "bindings": [
+            39
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 60,
+              "detail": "SEARCH ri USING INDEX sqlite_autoindex_recipe_ingredients_1 (recipe_id=?)"
+            },
+            {
+              "id": 12,
+              "parent": 0,
+              "notused": 40,
+              "detail": "SEARCH i USING INTEGER PRIMARY KEY (rowid=?)"
+            }
+          ],
+          "rows_returned": 25,
+          "rows_sha256": "a45b908e9400d1857f58b03d29a87474f75a0f559e4ead81cd296aee9111f8b4",
+          "time": {
+            "warmup_ms": 0.0506,
+            "measured_ms": [
+              0.048,
+              0.0483,
+              0.0512,
+              0.0488,
+              0.0596
+            ],
+            "median_ms": 0.0488
+          }
+        },
+        {
+          "name": "local_reviews",
+          "sql": "SELECT v.id,v.rating,v.body FROM reviews v WHERE recipe_id=? ORDER BY v.id DESC LIMIT 20",
+          "bindings": [
+            39
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 61,
+              "detail": "SEARCH v USING INDEX idx_reviews_recipe (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 0,
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "time": {
+            "warmup_ms": 0.0125,
+            "measured_ms": [
+              0.0119,
+              0.0117,
+              0.0123,
+              0.0124,
+              0.015
+            ],
+            "median_ms": 0.0123
+          }
+        },
+        {
+          "name": "local_rating",
+          "sql": "SELECT count(rating) count,avg(rating) average FROM reviews WHERE recipe_id=?",
+          "bindings": [
+            39
+          ],
+          "plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 61,
+              "detail": "SEARCH reviews USING INDEX idx_reviews_recipe (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "b078846824ea7ecb6f972c6f63bb2c5415a81ec8b2efaba2772dbe1f5bb946e2",
+          "time": {
+            "warmup_ms": 0.0107,
+            "measured_ms": [
+              0.0105,
+              0.0107,
+              0.0103,
+              0.0105,
+              0.011
+            ],
+            "median_ms": 0.0105
+          }
+        },
+        {
+          "name": "source_reviews",
+          "sql": "SELECT id,rating,body,source_author_id FROM source_reviews WHERE recipe_id=? ORDER BY id DESC LIMIT 20",
+          "bindings": [
+            39
+          ],
+          "plan": [
+            {
+              "id": 5,
+              "parent": 0,
+              "notused": 56,
+              "detail": "SEARCH source_reviews USING INDEX idx_source_reviews_recipe (recipe_id=?)"
+            }
+          ],
+          "rows_returned": 1,
+          "rows_sha256": "1e42649fcc226a295e6e1476a8ca0c0ba4ff5c2a8d106b55f42710fcb762224b",
+          "time": {
+            "warmup_ms": 0.0215,
+            "measured_ms": [
+              0.021,
+              0.0207,
+              0.0218,
+              0.0211,
+              0.0221
+            ],
+            "median_ms": 0.0211
+          }
+        }
+      ],
+      "all_six_sql_results_identical": true
+    }
+  ],
+  "pagination": {
+    "same_total": true,
+    "two_full_pages": true,
+    "unique_ids_ascending_across_pages": true
+  },
+  "finished_utc": "2026-11-26T17:43:10.501286+00:00"
+}
