@@ -17,14 +17,13 @@ export function initIngredientSearch({api, openRecipe}) {
     return element;
   }
   function message(error) {
-    return error instanceof TypeError ? '请求失败，请检查网络或服务后重试。' : (error.message || '请求失败，请重试。');
+    return error instanceof TypeError ? 'Network connection failed. Please try again.' : (error.message || 'Could not load results. Please try again.');
   }
   function matchBusy(busy) {
     get('matches').setAttribute('aria-busy', String(busy));
     get('match-submit').disabled = busy;
-    get('match-submit').textContent = busy ? '正在找菜…' : '找菜';
   }
-  function clearMatches(text) {
+  function clearMatches() {
     ++matchSequence;
     matchController?.abort();
     matchBusy(false);
@@ -33,17 +32,17 @@ export function initIngredientSearch({api, openRecipe}) {
     get('match-pager').hidden = true;
     get('match-error').hidden = true;
     get('match-retry').hidden = true;
-    get('match-status').textContent = text;
+    get('match-status').textContent = '';
+    get('results-panel').hidden = true;
   }
   function renderSelected() {
     get('selected-count').textContent = String(selected.size);
-    get('selected-empty').hidden = selected.size > 0;
     get('clear').disabled = selected.size === 0;
     const tags = [...selected.values()].map(item => {
       const tag = node('li', undefined, 'ingredient-tag');
-      const remove = node('button', '移除');
+      const remove = node('button', 'Remove');
       remove.type = 'button';
-      remove.setAttribute('aria-label', `移除 ${item.name}`);
+      remove.setAttribute('aria-label', `Remove ${item.name}`);
       remove.onclick = () => {
         const position = [...selected.keys()].indexOf(item.id);
         selected.delete(item.id);
@@ -59,7 +58,8 @@ export function initIngredientSearch({api, openRecipe}) {
   }
   function selectionChanged() {
     renderSelected();
-    clearMatches(selected.size ? '食材已更新，点击“找菜”查看结果。' : '请先选择已有食材。');
+    clearMatches();
+    if (get('options-retry').hidden) get('options-error').hidden = true;
   }
   function invalidateOptions() {
     ++optionSequence;
@@ -77,7 +77,7 @@ export function initIngredientSearch({api, openRecipe}) {
     const signal = optionController.signal;
     optionRetryPage = page;
     get('options').setAttribute('aria-busy', 'true');
-    get('options-status').textContent = '正在读取食材…';
+    get('options-status').textContent = 'Searching…';
     const params = new URLSearchParams({q: get('query').value, page, page_size: optionSize});
     try {
       const data = await api(`/ingredients?${params}`, {signal});
@@ -90,7 +90,7 @@ export function initIngredientSearch({api, openRecipe}) {
         input.onchange = () => {
           if (input.checked && !selected.has(item.id) && selected.size >= 100) {
             input.checked = false;
-            get('options-error').textContent = '最多选择 100 种食材，请先移除部分已选项。';
+            get('options-error').textContent = 'You can select up to 100 ingredients. Remove one to add another.';
             get('options-error').hidden = false;
             return;
           }
@@ -101,13 +101,15 @@ export function initIngredientSearch({api, openRecipe}) {
         label.append(input, node('span', item.name));
         return label;
       }));
-      get('options-status').textContent = data.total ? `共 ${data.total} 种食材；勾选已有的食材。` : '没有找到食材，请换个英文关键词。';
-      get('page').textContent = `第 ${optionPage} / ${Math.max(1, Math.ceil(optionTotal / optionSize))} 页`;
+      const hasQuery = get('query').value.trim() !== '';
+      get('options-status').textContent = !data.total ? 'No ingredients found.'
+        : hasQuery ? `Ingredients found: ${data.total.toLocaleString('en-US')}` : '';
+      get('page').textContent = `Page ${optionPage} of ${Math.max(1, Math.ceil(optionTotal / optionSize))}`;
       get('previous').disabled = optionPage === 1;
       get('next').disabled = optionPage * optionSize >= optionTotal;
     } catch (error) {
       if (sequence !== optionSequence || signal.aborted) return;
-      get('options-status').textContent = '食材列表暂时无法加载。';
+      get('options-status').textContent = '';
       get('options-error').textContent = message(error);
       get('options-error').hidden = false; get('options-retry').hidden = false;
     } finally {
@@ -121,22 +123,22 @@ export function initIngredientSearch({api, openRecipe}) {
     const title = node('h3', recipe.name); title.id = `ingredient-recipe-${recipe.id}`;
     article.setAttribute('aria-labelledby', title.id);
     const metrics = node('dl', undefined, 'match-metrics');
-    for (const [label, value] of [['已匹配', `${recipe.matched_count} 种`], ['还缺少', `${recipe.missing_count} 种`], ['覆盖率', `${(recipe.coverage * 100).toFixed(1)}%`]]) {
+    for (const [label, value] of [['Matched', `${recipe.matched_count}`], ['Missing', `${recipe.missing_count}`], ['Coverage', `${(recipe.coverage * 100).toFixed(1)}%`]]) {
       const entry = node('div'); entry.append(node('dt', label), node('dd', value)); metrics.append(entry);
     }
     content.append(title, metrics);
-    for (const [label, items, empty] of [['已有食材', recipe.matched_ingredients, '暂无匹配食材'], ['缺少食材', recipe.missing_ingredients, '无需补充食材']]) {
+    for (const [label, items, empty] of [['Ingredients you have', recipe.matched_ingredients, 'No ingredients matched.'], ['Ingredients you need', recipe.missing_ingredients, 'You have all the ingredients.']]) {
       content.append(node('h4', label));
       const list = node('ul', undefined, 'match-list');
       list.append(...(items.length ? items.map(item => node('li', item.name)) : [node('li', empty)]));
       content.append(list);
     }
-    const details = node('button', '查看食谱详情', 'ingredient-detail'); details.type = 'button';
-    details.setAttribute('aria-label', `查看 ${recipe.name} 的详情`);
+    const details = node('button', 'View recipe details', 'ingredient-detail'); details.type = 'button';
+    details.setAttribute('aria-label', `View details for ${recipe.name}`);
     const detailError = node('p'); detailError.setAttribute('role', 'alert'); detailError.hidden = true;
     details.onclick = async () => {
       details.disabled = true; detailError.hidden = true;
-      try { await openRecipe(recipe.id); }
+      try { await openRecipe(recipe.id, details); }
       catch (error) { detailError.textContent = message(error); detailError.hidden = false; }
       finally { details.disabled = false; }
     };
@@ -144,10 +146,10 @@ export function initIngredientSearch({api, openRecipe}) {
     return article;
   }
   async function loadMatches(page = 1) {
-    clearMatches('正在查找可做的菜…');
+    clearMatches();
+    get('results-panel').hidden = false;
     if (!selected.size) {
-      get('match-status').textContent = '请先选择已有食材。';
-      get('match-error').textContent = '请至少选择一种食材。';
+      get('match-error').textContent = 'Select at least one ingredient.';
       get('match-error').hidden = false;
       return;
     }
@@ -156,20 +158,21 @@ export function initIngredientSearch({api, openRecipe}) {
     const signal = matchController.signal;
     matchRetryPage = page;
     matchBusy(true);
+    get('match-status').textContent = 'Finding recipes…';
     const ids = [...selected.keys()].sort((a, b) => a - b);
     try {
       const data = await api('/recipe-matches', {method: 'POST', signal, body: JSON.stringify({ingredient_ids: ids, page, page_size: matchSize})});
       if (sequence !== matchSequence || signal.aborted) return;
       matchPage = data.page; matchTotal = data.total;
       get('matches').replaceChildren(...data.items.map(card));
-      get('match-status').textContent = data.total ? `找到 ${data.total} 道候选食谱，按缺少食材数量优先排列。` : '没有匹配的已发布食谱，试试其他食材。';
-      get('match-page').textContent = `第 ${matchPage} / ${Math.max(1, Math.ceil(matchTotal / matchSize))} 页`;
+      get('match-status').textContent = data.total ? `Recipes found: ${data.total.toLocaleString('en-US')}` : 'No matching recipes.';
+      get('match-page').textContent = `Page ${matchPage} of ${Math.max(1, Math.ceil(matchTotal / matchSize))}`;
       get('match-pager').hidden = data.total === 0;
       get('match-previous').disabled = matchPage === 1;
       get('match-next').disabled = matchPage * matchSize >= matchTotal;
     } catch (error) {
       if (sequence !== matchSequence || signal.aborted) return;
-      get('match-status').textContent = '找菜失败，已选食材仍为你保留。';
+      get('match-status').textContent = '';
       get('match-error').textContent = message(error);
       get('match-error').hidden = false; get('match-retry').hidden = false;
     } finally {
@@ -179,7 +182,7 @@ export function initIngredientSearch({api, openRecipe}) {
   get('query').oninput = () => {
     clearTimeout(searchTimer);
     invalidateOptions();
-    get('options-status').textContent = '正在准备搜索…';
+    get('options-status').textContent = 'Searching…';
     searchTimer = setTimeout(() => loadOptions(1), 250);
   };
   get('form').onsubmit = event => { event.preventDefault(); loadOptions(1); };

@@ -1,53 +1,110 @@
 <!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>食谱与烹饪助手</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ingredient-search.css"></head>
-<body><header><a href="#">食谱与烹饪助手</a><nav><button id="home">发现食谱</button><button id="ingredient-nav" type="button">食材找菜</button><button id="my">我的收藏与记录</button><button id="account">登录 / 注册</button><button id="logout" hidden>退出</button><button id="admin" hidden>管理</button></nav></header>
-<main><p id="notice" role="status" aria-live="polite"></p><section id="browse"><div class="hero"><p>FIND · COOK · REMEMBER</p><h1>今天，做点什么？</h1><p>从真实食谱中寻找灵感，收藏喜欢的菜，按步骤完成一道料理。</p><p id="stats"></p></div><form id="search-form"><label>英文菜名<input name="q" placeholder="chicken / pasta" maxlength="100"></label><label>分类<select name="category_id"><option value="">所有分类</option></select></label><label>总时长<select name="max_minutes"><option value="">不限</option><option value="15">15分钟内</option><option value="30">30分钟内</option><option value="60">1小时内</option></select></label><label>来源评分<select name="min_rating"><option value="">不限</option><option value="4">4分以上</option><option value="4.5">4.5分以上</option></select></label><label>排序<select name="sort"><option value="id">默认</option><option value="rating">来源评分</option><option value="time">总时长</option></select></label><button class="primary">搜索食谱</button></form><p id="result-count"></p><div id="recipes" class="grid"></div><div class="pager"><button id="previous">上一页</button><span id="page-label"></span><button id="next">下一页</button></div></section>
-<section id="personal" hidden><h1>我的厨房</h1><h2>收藏</h2><div id="favorites" class="grid"></div><h2>我的评价</h2><div id="my-reviews"></div><h2>烹饪记录</h2><div id="history"></div></section>
-<section id="administration" hidden><h1>管理</h1><p>输入食谱 ID 可发布、下架或转为草稿。导入批次显示真实导入报告。</p><form id="status-form"><input name="id" type="number" min="1" required placeholder="食谱 ID"><select name="status"><option value="published">发布</option><option value="archived">下架</option><option value="draft">草稿</option></select><button>保存状态</button></form><pre id="import-history"></pre></section>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recipe &amp; Cooking Assistant</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ingredient-search.css"><link rel="stylesheet" href="recipe-detail.css"></head>
+<body>
+<header class="site-header">
+  <a href="#browse" id="brand">Recipe &amp; Cooking Assistant</a>
+  <nav aria-label="Main navigation"><button id="home" aria-current="page">Browse recipes</button><button id="ingredient-nav" type="button">Ingredient search</button><button id="my">My kitchen</button><button id="account">Sign in / Register</button><button id="logout" hidden>Sign out</button><button id="admin" hidden>Admin</button></nav>
+</header>
+<main><p id="notice" role="status" aria-live="polite"></p>
+<section id="browse" aria-labelledby="browse-title">
+  <h1 id="browse-title">What would you like to cook today?</h1>
+  <form id="search-form" role="search" aria-label="Recipe search">
+    <div class="search-entry">
+      <label>Recipe name (English)<input name="q" type="search" placeholder="chicken / pasta" maxlength="100" enterkeyhint="search"></label>
+      <button class="primary" type="submit">Search recipes</button>
+    </div>
+    <button id="filter-toggle" type="button" aria-controls="search-options" aria-expanded="false">Filter and sort</button>
+    <div id="search-options">
+      <label>Category<select name="category_id"><option value="">All categories</option></select></label>
+      <label>Total time<select name="max_minutes"><option value="">Any time</option><option value="15">Up to 15 minutes</option><option value="30">Up to 30 minutes</option><option value="60">Up to 1 hour</option><option value="240">Up to 4 hours</option></select></label>
+      <label>Source rating<select name="min_rating">
+        <option value="">Any rating</option>
+        <option value="1">Rated recipes only</option>
+        <optgroup label="Minimum source rating (out of 5)">
+          <option value="3">3 and up</option>
+          <option value="3.5">3.5 and up</option>
+          <option value="4">4 and up</option>
+          <option value="4.5">4.5 and up</option>
+          <option value="5">5 only</option>
+        </optgroup>
+      </select></label>
+      <label>Sort by<select name="sort">
+        <option value="id">Default order</option>
+        <optgroup label="Source reviews">
+          <option value="rating">Highest rated</option>
+          <option value="review_count">Most reviewed</option>
+        </optgroup>
+        <optgroup label="Total time">
+          <option value="time">Shortest time first</option>
+          <option value="time_desc">Longest time first</option>
+        </optgroup>
+      </select></label>
+    </div>
+  </form>
+  <p id="search-draft-note" role="status" hidden>Filters have not been applied yet.</p>
+  <p id="result-count" role="status">Loading recipes…</p>
+  <button id="search-retry" type="button" hidden>Retry</button>
+  <div id="recipes" class="grid" aria-busy="true"></div>
+  <nav id="search-pager" class="pager" aria-label="Recipe result pages" hidden>
+    <button id="previous" type="button" disabled>Previous</button>
+    <span id="page-label" role="status" aria-atomic="true"></span>
+    <button id="next" type="button" disabled>Next</button>
+  </nav>
+</section>
+<section id="personal" hidden><h1>My kitchen</h1><h2>Favorites</h2><div id="favorites" class="grid"></div><h2>My reviews</h2><div id="my-reviews"></div><h2>Cooking history</h2><div id="history"></div></section>
+<section id="administration" hidden>
+  <h1>Manage recipes</h1>
+  <form id="status-form">
+    <label>Recipe ID<input name="id" type="number" min="1" required></label>
+    <label>Publication status<select name="status"><option value="published">Published</option><option value="archived">Archived</option><option value="draft">Draft</option></select></label>
+    <button>Save status</button>
+  </form>
+  <h2>Import history</h2><div id="import-history"></div>
+</section>
 <section id="ingredient-search" hidden aria-labelledby="ingredient-title">
-  <div class="hero"><p>COOK WITH WHAT YOU HAVE</p><h1 id="ingredient-title">食材找菜</h1><p>选出手头已有的食材，看看哪些菜最接近做得出来。</p></div>
+  <h1 id="ingredient-title">Ingredient search</h1>
   <div class="ingredient-layout">
     <div class="ingredient-picker">
-      <h2>选择已有食材</h2>
+      <h2>Choose ingredients</h2>
       <form id="ingredient-form" role="search">
-        <label for="ingredient-query">搜索食材（英文名称）<input id="ingredient-query" type="search" maxlength="100" placeholder="blueberries / salt" autocomplete="off"></label>
-        <button type="submit">搜索食材</button>
+        <label for="ingredient-query">Ingredient name (English)<input id="ingredient-query" type="search" maxlength="100" placeholder="blueberries / salt" autocomplete="off"></label>
+        <button type="submit">Search</button>
       </form>
-      <p id="ingredient-options-status" role="status" aria-live="polite">搜索或从列表中选择食材。</p>
+      <p id="ingredient-options-status" role="status" aria-live="polite"></p>
       <p id="ingredient-options-error" role="alert" hidden></p>
-      <button id="ingredient-options-retry" type="button" hidden>重试加载食材</button>
-      <div id="ingredient-options" role="group" aria-label="可选食材" aria-busy="false"></div>
+      <button id="ingredient-options-retry" type="button" hidden>Retry loading ingredients</button>
+      <div id="ingredient-options" role="group" aria-label="Available ingredients" aria-busy="false"></div>
       <div class="pager ingredient-pager">
-        <button id="ingredient-previous" type="button" aria-label="食材上一页" disabled>上一页</button>
-        <span id="ingredient-page">第 1 页</span>
-        <button id="ingredient-next" type="button" aria-label="食材下一页" disabled>下一页</button>
+        <button id="ingredient-previous" type="button" aria-label="Previous page of ingredients" disabled>Previous</button>
+        <span id="ingredient-page">Page 1</span>
+        <button id="ingredient-next" type="button" aria-label="Next page of ingredients" disabled>Next</button>
       </div>
     </div>
     <div class="ingredient-pantry">
-      <h2>已选食材 <span id="ingredient-selected-count" aria-live="polite">0</span></h2>
-      <p id="ingredient-selected-empty">尚未选择食材。</p>
-      <ul id="ingredient-selected" aria-label="已选食材"></ul>
+      <h2>Selected ingredients <span id="ingredient-selected-count" aria-live="polite">0</span></h2>
+      <ul id="ingredient-selected" aria-label="Selected ingredients"></ul>
       <div class="actions">
-        <form id="ingredient-match-form"><button id="ingredient-match-submit" type="submit" class="primary">找菜</button></form>
-        <button id="ingredient-clear" type="button" disabled>清空已选</button>
+        <form id="ingredient-match-form"><button id="ingredient-match-submit" type="submit" class="primary">Find recipes</button></form>
+        <button id="ingredient-clear" type="button" disabled>Clear selection</button>
       </div>
-      <p class="meta">最多选择 100 种。结果优先展示缺少食材最少的菜。</p>
     </div>
   </div>
-  <h2>匹配结果</h2>
-  <p id="ingredient-match-status" role="status" aria-live="polite">请先选择已有食材。</p>
-  <p id="ingredient-match-error" role="alert" hidden></p>
-  <button id="ingredient-match-retry" type="button" hidden>重试找菜</button>
-  <div id="ingredient-matches" class="grid" aria-label="匹配食谱" aria-busy="false"></div>
-  <div id="ingredient-match-pager" class="pager ingredient-pager" hidden>
-    <button id="ingredient-match-previous" type="button" aria-label="匹配结果上一页" disabled>上一页</button>
-    <span id="ingredient-match-page">第 1 页</span>
-    <button id="ingredient-match-next" type="button" aria-label="匹配结果下一页" disabled>下一页</button>
-  </div>
+  <section id="ingredient-results-panel" hidden aria-labelledby="ingredient-results-heading">
+    <h2 id="ingredient-results-heading">Recipe matches</h2>
+    <p id="ingredient-match-status" role="status" aria-live="polite"></p>
+    <p id="ingredient-match-error" role="alert" hidden></p>
+    <button id="ingredient-match-retry" type="button" hidden>Retry recipe search</button>
+    <div id="ingredient-matches" class="grid" aria-label="Matching recipes" aria-busy="false"></div>
+    <div id="ingredient-match-pager" class="pager ingredient-pager" hidden>
+      <button id="ingredient-match-previous" type="button" aria-label="Previous page of recipe matches" disabled>Previous</button>
+      <span id="ingredient-match-page">Page 1</span>
+      <button id="ingredient-match-next" type="button" aria-label="Next page of recipe matches" disabled>Next</button>
+    </div>
+  </section>
 </section>
 </main>
-<dialog id="auth-dialog"><form id="auth-form"><h2>登录 / 注册</h2><label>邮箱<input name="email" type="email" required maxlength="254" autocomplete="username"></label><label>密码（至少8位）<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label><p id="auth-error" role="alert"></p><button name="action" value="login" class="primary">登录</button><button name="action" value="register">注册</button><button type="button" id="close-auth">取消</button></form></dialog>
-<dialog id="detail-dialog"><button id="close-detail" class="close">关闭</button><div id="detail"></div></dialog>
-<dialog id="cook-dialog"><h2 id="cook-title"></h2><p id="cook-position"></p><p id="cook-instruction"></p><div class="actions"><button id="step-back">上一步</button><button id="step-next">下一步</button><button id="pause">暂停</button><button id="complete">完成烹饪</button><button id="close-cook">关闭</button></div><p>每次操作均保存到数据库；关闭后从“我的厨房”恢复。</p></dialog>
+<dialog id="auth-dialog"><form id="auth-form"><h2>Sign in / Register</h2><label>Email<input name="email" type="email" required maxlength="254" autocomplete="username"></label><label>Password (at least 8 characters)<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label><p id="auth-error" role="alert"></p><button name="action" value="login" class="primary">Sign in</button><button name="action" value="register">Register</button><button type="button" id="close-auth">Cancel</button></form></dialog>
+<dialog id="detail-dialog" aria-labelledby="detail-title"><div id="detail"><div class="detail-heading"><h1 id="detail-title">Recipe details</h1><button type="button" id="close-detail" autofocus>Close</button></div><div id="detail-body" role="region" aria-labelledby="detail-title" tabindex="0" aria-busy="false"><p id="detail-status" role="status" aria-live="polite"></p><button type="button" id="detail-retry" hidden>Retry loading details</button><div id="detail-content"></div></div></div></dialog>
+<dialog id="cook-dialog" aria-labelledby="cook-title"><h2 id="cook-title"></h2><p id="cook-position"></p><p id="cook-instruction"></p><div class="actions"><button id="step-back">Previous step</button><button id="step-next">Next step</button><button id="pause">Pause</button><button id="complete">Finish cooking</button><button id="close-cook">Close</button></div></dialog>
 <script type="module" src="app.js"></script></body></html>

@@ -1,0 +1,96 @@
+{
+  "verifiedAt": "2026-11-26T18:48:29.067Z",
+  "browser": "Chrome/158.0.8127.37",
+  "base": "http://127.0.0.1:8766/",
+  "homeStats": "522,517 道食谱 · 1,401,963 条来源评论 · 7,309 种食材名称",
+  "method": "Real browser, local HTTP responses. Only designated list requests are delayed or failed in this tab.",
+  "checks": [
+    {
+      "name": "initial list failure and retry",
+      "cards": 24,
+      "message": "找到 522,517 道食谱"
+    },
+    {
+      "name": "filter edits and reversions do not search",
+      "fields": [
+        "category_id",
+        "max_minutes",
+        "min_rating",
+        "sort"
+      ],
+      "additionalRequests": 0
+    },
+    {
+      "name": "unsubmitted draft survives pagination",
+      "submitted": "chicken",
+      "draft": "pasta",
+      "page": 2,
+      "firstCard": "Chicken, Mozzarella & Pepper Tarts"
+    },
+    {
+      "name": "Enter submits draft and resets page",
+      "query": "pasta",
+      "page": 1,
+      "total": 8916
+    },
+    {
+      "name": "late success ignored",
+      "late": "chicken",
+      "displayed": "pasta",
+      "firstCard": "Summer Corn and Tomato Pasta"
+    },
+    {
+      "name": "late failure ignored",
+      "late": "chicken",
+      "displayed": "pasta",
+      "firstCard": "Summer Corn and Tomato Pasta"
+    },
+    {
+      "name": "failed search clears cards and retries original conditions",
+      "loading": "正在搜索 chicken…",
+      "failureMessage": "搜索 chicken 失败。",
+      "draft": "pasta",
+      "retry": [
+        [
+          "page",
+          "1"
+        ],
+        [
+          "q",
+          "chicken"
+        ],
+        [
+          "sort",
+          "id"
+        ]
+      ]
+    },
+    {
+      "name": "failed pagination preserves current page and retries target",
+      "failureMessage": "第 2 页加载失败，当前仍显示第 1 页。",
+      "retainedPage": "第 1 页",
+      "retainedCards": 24,
+      "retryPage": 2
+    },
+    {
+      "name": "zero matches",
+      "query": "zzzbnomatchfoodqueryzz",
+      "message": "没有找到符合条件的食谱，可更换关键词或放宽筛选。"
+    },
+    {
+      "name": "first and last page boundaries",
+      "query": "Biryani",
+      "total": 107,
+      "pages": 5,
+      "lastPageCards": 11
+    },
+    {
+      "name": "ordinary search and ingredient match open the same detail",
+      "id": 38,
+      "recipeName": "Low-Fat Berry Blue Frozen Dessert",
+      "ingredients": 4,
+      "steps": 9,
+      "selectedAfterClose": 4
+    }
+  ]
+}
